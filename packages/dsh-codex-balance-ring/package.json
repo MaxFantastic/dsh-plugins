@@ -1,0 +1,62 @@
+{
+  "name": "dsh-codex-balance-ring",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Minimalist Codex-style DeepSeek balance ring with peak (red) / off-peak (green) pricing indicator and click popover for DeepSeek Harness.",
+  "author": "MaxFantastic",
+  "license": "MIT",
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "balance",
+    "codex"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MaxFantastic/dsh-plugins.git",
+    "directory": "packages/dsh-codex-balance-ring"
+  },
+  "homepage": "https://github.com/MaxFantastic/dsh-plugins/tree/main/packages/dsh-codex-balance-ring#readme",
+  "bugs": {
+    "url": "https://github.com/MaxFantastic/dsh-plugins/issues"
+  },
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.1 <0.3.0-0",
+    "node": ">=22"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    },
+    "compatibility": {
+      "dsh": ">=0.2.2-rc.1 <0.3.0-0",
+      "dshReleases": {
+        "0.2.2-rc.5": "compatible"
+      }
+    }
+  }
+}

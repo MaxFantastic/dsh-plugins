@@ -1,0 +1,742 @@
+/**
+ * Minimalist Codex-style balance ring plugin for DeepSeek Harness.
+ * - Circular progress ring proportional to account balance (20 CNY = full ring)
+ * - Outer ring stays neutral gray; center diamond turns red during Beijing peak
+ *   hours (08:30-00:30) and green during off-peak hours (00:30-08:30)
+ * - Click opens a clean Codex-style popover showing exact remaining balance
+ */
+window.__ModuleLoader__.load({
+  id: 'dsh-codex-balance-ring',
+  factory(require) {
+    const React = require('react')
+    const h = React.createElement
+    const { useEffect, useState } = React
+    const nativeSyncExternalStore = React.useSyncExternalStore
+
+    function useSyncExternalStore(subscribe, getSnapshot) {
+      if (nativeSyncExternalStore) return nativeSyncExternalStore(subscribe, getSnapshot)
+      const [value, setValue] = useState(getSnapshot)
+      useEffect(() => {
+        const unsubscribe = subscribe(() => setValue(getSnapshot()))
+        setValue(getSnapshot())
+        return unsubscribe
+      }, [])
+      return value
+    }
+
+    const FALLBACK_USAGE_URL = 'https://platform.deepseek.com/usage'
+    const POPOVER_ID = 'cbr-popover'
+    const POPOVER_TITLE_ID = 'cbr-popover-title'
+    const FULL_RING_BALANCE = 20
+    const REFRESH_OPEN_MS = 15_000
+    const REFRESH_IDLE_MS = 30_000
+    const TICK_MS = 5_000
+    const STALE_MS = 8_000
+
+    /* ---------------------------------------------------------------- *
+     * Locale & Copy
+     * ---------------------------------------------------------------- */
+
+    const COPY = {
+      zh: {
+        entryTitle: '账户余额与峰谷状态',
+        sourcePrefix: '额度来源：',
+        sourceName: 'DeepSeek 余额',
+        refresh: '刷新',
+        currentBalance: '当前余额',
+        toppedUp: '充值余额',
+        granted: '赠送余额',
+        pricingPeriod: '计费时段',
+        peak: '峰值',
+        offPeak: '谷值',
+        manageUsage: '管理用量',
+        signedOut: '尚未登录 DeepSeek 账号',
+        loading: '读取余额中…',
+        failed: '读取余额失败',
+        retry: '重试',
+        accountUnavailable: '账户服务不可用',
+      },
+      en: {
+        entryTitle: 'Account balance & pricing window',
+        sourcePrefix: 'Source: ',
+        sourceName: 'DeepSeek Balance',
+        refresh: 'Refresh',
+        currentBalance: 'Remaining balance',
+        toppedUp: 'Topped-up',
+        granted: 'Granted',
+        pricingPeriod: 'Pricing period',
+        peak: 'Peak',
+        offPeak: 'Off-peak',
+        manageUsage: 'Manage usage',
+        signedOut: 'Not signed in to DeepSeek',
+        loading: 'Loading balance…',
+        failed: 'Failed to load balance',
+        retry: 'Retry',
+        accountUnavailable: 'Account service unavailable',
+      },
+    }
+
+    function activeLocale() {
+      const snapshot = clientCtx?.locale?.getLocale?.()
+      return typeof snapshot?.active === 'string' ? snapshot.active : ''
+    }
+
+    function isChinese() {
+      return activeLocale().toLowerCase().startsWith('zh')
+    }
+
+    function copy() {
+      return isChinese() ? COPY.zh : COPY.en
+    }
+
+    /* ---------------------------------------------------------------- *
+     * Pricing Window & Ring Ratio
+     * ---------------------------------------------------------------- */
+
+    /**
+     * DeepSeek off-peak window in Beijing Time (UTC+8): 00:30 <= t < 08:30.
+     */
+    function getBeijingPricingPeriod(now = new Date()) {
+      const utcMinutes = now.getUTCHours() * 60 + now.getUTCMinutes()
+      const bjMinutes = (utcMinutes + 480) % 1440
+      const isOffPeak = bjMinutes >= 30 && bjMinutes < 510
+      if (isOffPeak) {
+        return {
+          isPeak: false,
+          labelZh: '谷值',
+          labelEn: 'Off-peak',
+          range: '00:30–08:30',
+          color: '#22c55e',
+        }
+      }
+      return {
+        isPeak: true,
+        labelZh: '峰值',
+        labelEn: 'Peak',
+        range: '08:30–00:30',
+        color: '#ef4444',
+      }
+    }
+
+    function computeRingRatio(totalBalance) {
+      if (!Number.isFinite(totalBalance) || totalBalance <= 0) return 0
+      if (totalBalance >= FULL_RING_BALANCE) return 1
+      return Math.max(0.04, Math.min(1, totalBalance / FULL_RING_BALANCE))
+    }
+
+    /* ---------------------------------------------------------------- *
+     * Wallet Normalization & Formatting
+     * ---------------------------------------------------------------- */
+
+    function walletNumber(wallet) {
+      const parsed = Number(wallet?.balance)
+      return Number.isFinite(parsed) ? parsed : null
+    }
+
+    function pickCurrency(wallets, bonusWallets) {
+      const all = [...(wallets || []), ...(bonusWallets || [])]
+      if (all.some((w) => w?.currency === 'CNY' && walletNumber(w) !== null)) return 'CNY'
+      const firstValid = all.find((w) => walletNumber(w) !== null)
+      return firstValid?.currency === 'USD' ? 'USD' : 'CNY'
+    }
+
+    function sumCurrency(list, currency) {
+      if (!Array.isArray(list) || list.length === 0) return 0
+      return list.reduce((sum, w) => {
+        const cur = w?.currency === 'USD' ? 'USD' : 'CNY'
+        if (cur !== currency) return sum
+        const val = walletNumber(w)
+        return val !== null ? sum + val : sum
+      }, 0)
+    }
+
+    function summarizeBalance(account) {
+      if (!account || !account.signedIn) return null
+      const wallets = account.wallets || []
+      const bonusWallets = account.bonusWallets || []
+      if (wallets.length === 0 && bonusWallets.length === 0) {
+        return { currency: 'CNY', toppedUp: 0, granted: 0, total: 0 }
+      }
+      const currency = pickCurrency(wallets, bonusWallets)
+      const toppedUp = sumCurrency(wallets, currency)
+      const granted = sumCurrency(bonusWallets, currency)
+      return {
+        currency,
+        toppedUp,
+        granted,
+        total: toppedUp + granted,
+      }
+    }
+
+    function fmtMoney(amount, currency) {
+      if (!Number.isFinite(amount)) return '—'
+      const symbol = currency === 'USD' ? '$' : '¥'
+      try {
+        return new Intl.NumberFormat(isChinese() ? 'zh-CN' : 'en-US', {
+          style: 'currency',
+          currency: currency === 'USD' ? 'USD' : 'CNY',
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format(amount)
+      } catch {
+        return `${symbol}${amount.toFixed(2)}`
+      }
+    }
+
+    /* ---------------------------------------------------------------- *
+     * Store & Remote Fetch
+     * ---------------------------------------------------------------- */
+
+    let clientCtx = null
+    let inflight = null
+    let timer = null
+
+    let state = {
+      open: false,
+      anchor: null,
+      entryEl: null,
+      status: 'idle',
+      error: null,
+      account: null,
+      updatedAt: 0,
+      period: getBeijingPricingPeriod(),
+    }
+
+    const listeners = new Set()
+
+    function setState(patch) {
+      state = { ...state, ...patch }
+      for (const listener of [...listeners]) listener()
+    }
+
+    function subscribe(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    }
+
+    const getState = () => state
+    const useSnapshot = () => useSyncExternalStore(subscribe, getState)
+
+    function clientVersion() {
+      try {
+        const env = typeof process !== 'undefined' ? process : undefined
+        if (env && typeof env.DSH_CLIENT_VERSION === 'string' && env.DSH_CLIENT_VERSION) {
+          return env.DSH_CLIENT_VERSION
+        }
+      } catch {
+        /* ignore */
+      }
+      const boot = globalThis.__DSH_BOOT__
+      return boot?.clientVersion || boot?.version || 'web'
+    }
+
+    function clientMetadata() {
+      return {
+        version: clientVersion(),
+        locale: activeLocale() || 'zh_CN',
+        timezoneOffsetSeconds: -new Date().getTimezoneOffset() * 60,
+      }
+    }
+
+    async function fetchAccount(ctx) {
+      const remote = ctx?.get?.('remote')
+      const account = remote?.account
+      if (!account) throw new Error(copy().accountUnavailable)
+
+      const meta = clientMetadata()
+      const view = await account.getState()
+      const snapshot = view && view.ok ? view.value : null
+      const signedIn = snapshot?.status === 'credential-stored'
+      const result = {
+        signedIn,
+        usageUrl: snapshot?.links?.usageUrl || null,
+        topUpUrl: snapshot?.links?.topUpUrl || null,
+        wallets: [],
+        bonusWallets: [],
+      }
+      if (!signedIn) return result
+
+      const balance = await account.getBalance(meta)
+      if (balance && balance.ok && balance.value && balance.value.status === 'ready') {
+        result.wallets = balance.value.value || []
+        result.bonusWallets = balance.value.bonusWallets || []
+      }
+      return result
+    }
+
+    function load(ctx, options = {}) {
+      if (inflight) return inflight
+      const fresh = state.status === 'ready' && Date.now() - state.updatedAt < STALE_MS
+      if (!options.force && fresh) return Promise.resolve()
+
+      inflight = (async () => {
+        if (state.status !== 'ready') setState({ status: 'loading', error: null })
+        try {
+          const account = await fetchAccount(ctx)
+          setState({
+            status: 'ready',
+            error: null,
+            account,
+            updatedAt: Date.now(),
+            period: getBeijingPricingPeriod(),
+          })
+        } catch (err) {
+          setState({
+            status: state.account ? 'ready' : 'error',
+            error: String(err?.message || err || copy().failed),
+            period: getBeijingPricingPeriod(),
+          })
+        } finally {
+          inflight = null
+        }
+      })()
+      return inflight
+    }
+
+    function openUsagePage(usageUrl) {
+      const target = usageUrl || FALLBACK_USAGE_URL
+      window.open(target, '_blank', 'noopener,noreferrer')
+      setState({ open: false })
+    }
+
+    /* ---------------------------------------------------------------- *
+     * Styles
+     * ---------------------------------------------------------------- */
+
+    const CSS = `
+.cbr-trigger{flex:none;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;margin-top:4px;border:0;border-radius:10px;background:transparent;color:var(--dsw-alias-label-primary);cursor:pointer;transition:background-color .14s ease,transform .12s ease}
+.cbr-trigger:hover,.cbr-trigger[aria-expanded="true"]{background:var(--dsw-alias-bg-skeleton)}
+.cbr-trigger:active{transform:scale(.95)}
+.cbr-trigger:focus-visible,.cbr-iconbtn:focus-visible,.cbr-linkbtn:focus-visible,.cbr-retry:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.cbr-scrim{position:fixed;inset:0;z-index:998;background:transparent}
+.cbr-popover{position:fixed;z-index:999;box-sizing:border-box;width:256px;max-width:calc(100vw - 24px);border-radius:12px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base);box-shadow:0 8px 24px rgba(15,23,42,.09),0 1px 3px rgba(15,23,42,.05);color:var(--dsw-alias-label-primary);font:inherit;overflow:hidden;transform-origin:left bottom;animation:cbr-in .14s cubic-bezier(.2,.9,.3,1)}
+.cbr-popover:focus{outline:none}
+@keyframes cbr-in{from{opacity:0;transform:translateY(4px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.cbr-popover{animation:none}}
+.cbr-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 2px 14px}
+.cbr-head__title{font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbr-iconbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);opacity:.6;cursor:pointer;transition:background-color .12s ease,color .12s ease,opacity .12s ease}
+.cbr-iconbtn:hover{background:var(--dsw-alias-bg-skeleton);color:var(--dsw-alias-label-primary);opacity:1}
+.cbr-iconbtn[data-busy="true"]{opacity:1;cursor:progress}
+.cbr-iconbtn[data-busy="true"] svg{animation:cbr-spin .85s linear infinite}
+@keyframes cbr-spin{to{transform:rotate(360deg)}}
+.cbr-hero{padding:4px 14px 14px}
+.cbr-hero__amount{display:flex;align-items:baseline;gap:3px;color:var(--dsw-alias-label-primary)}
+.cbr-hero__currency{font-size:18px;font-weight:600;color:var(--dsw-alias-label-secondary);line-height:1}
+.cbr-hero__value{font-size:30px;font-weight:700;letter-spacing:-.025em;line-height:1.1;font-variant-numeric:tabular-nums}
+.cbr-meter{display:flex;align-items:center;gap:8px;margin-top:10px}
+.cbr-meter__track{flex:1;height:4px;border-radius:999px;background:var(--dsw-alias-bg-skeleton);overflow:hidden}
+.cbr-meter__fill{height:100%;border-radius:999px;background:var(--dsw-alias-brand-primary);transition:width .28s ease}
+.cbr-meter__hint{flex:none;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-secondary)}
+.cbr-sub{margin-top:6px;font-size:11.5px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
+.cbr-divider{height:1px;background:var(--dsw-alias-border-l1);margin:0 14px;opacity:.7}
+.cbr-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;font-size:12.5px;line-height:1.35}
+.cbr-row__label{color:var(--dsw-alias-label-secondary);font-weight:500;white-space:nowrap}
+.cbr-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cbr-pill[data-peak="true"]{background:rgba(239,68,68,.1);color:#dc2626}
+.cbr-pill[data-peak="false"]{background:rgba(34,197,94,.12);color:#16a34a}
+.cbr-dot{width:6px;height:6px;border-radius:50%;flex:none}
+.cbr-foot{padding:6px 8px}
+.cbr-linkbtn{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;padding:7px 8px;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;font-weight:500;text-align:left;cursor:pointer;text-decoration:none;transition:background-color .12s ease}
+.cbr-linkbtn:hover{background:var(--dsw-alias-bg-skeleton)}
+.cbr-linkbtn__arrow{color:var(--dsw-alias-label-secondary);opacity:.75;transition:transform .12s ease,opacity .12s ease}
+.cbr-linkbtn:hover .cbr-linkbtn__arrow{opacity:1;transform:translate(1px,-1px)}
+.cbr-note{padding:6px 0;font-size:12.5px;color:var(--dsw-alias-label-secondary);line-height:1.45;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cbr-retry{flex:none;padding:2px 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:6px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:11.5px;cursor:pointer}
+.cbr-retry:hover{border-color:var(--dsw-alias-brand-primary)}
+`
+
+    function installStyles() {
+      const existing = document.getElementById('dsh-codex-balance-ring-style')
+      if (existing) return () => {}
+      const style = document.createElement('style')
+      style.id = 'dsh-codex-balance-ring-style'
+      style.textContent = CSS
+      document.head.appendChild(style)
+      return () => style.remove()
+    }
+
+    /* ---------------------------------------------------------------- *
+     * SVG Icons
+     * ---------------------------------------------------------------- */
+
+    function RingGlyph({ ratio, color, empty }) {
+      const r = 11.5
+      const c = 2 * Math.PI * r
+      const clamped = empty ? 0 : Math.max(0, Math.min(1, ratio))
+      const arcLen = c * clamped
+      return h(
+        'svg',
+        {
+          width: 28,
+          height: 28,
+          viewBox: '0 0 28 28',
+          fill: 'none',
+          'aria-hidden': true,
+          focusable: false,
+        },
+        h('circle', {
+          cx: 14,
+          cy: 14,
+          r,
+          stroke: 'currentColor',
+          strokeOpacity: 0.18,
+          strokeWidth: 2.3,
+        }),
+        clamped > 0
+          ? h('circle', {
+              cx: 14,
+              cy: 14,
+              r,
+              stroke: 'currentColor',
+              strokeOpacity: 0.8,
+              strokeWidth: 2.3,
+              strokeLinecap: clamped >= 0.999 ? 'butt' : 'round',
+              strokeDasharray: `${arcLen.toFixed(2)} ${c.toFixed(2)}`,
+              strokeDashoffset: '0',
+              transform: 'rotate(-90 14 14)',
+              style: { transition: 'stroke-dasharray .28s ease' },
+            })
+          : null,
+        h('rect', {
+          x: 10.9,
+          y: 10.9,
+          width: 6.2,
+          height: 6.2,
+          rx: 1.2,
+          fill: color,
+          transform: 'rotate(45 14 14)',
+          style: { transition: 'fill .2s ease' },
+        }),
+      )
+    }
+
+    function RefreshIcon() {
+      return h(
+        'svg',
+        {
+          width: 13,
+          height: 13,
+          viewBox: '0 0 24 24',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.8,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+          'aria-hidden': true,
+        },
+        h('path', { d: 'M20 11.5a8 8 0 1 0-2.3 5.7' }),
+        h('path', { d: 'M20 5.5v6h-6' }),
+      )
+    }
+
+    function ArrowUpRightIcon() {
+      return h(
+        'svg',
+        {
+          width: 13,
+          height: 13,
+          viewBox: '0 0 24 24',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.8,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+          className: 'cbr-linkbtn__arrow',
+          'aria-hidden': true,
+        },
+        h('path', { d: 'M7 17L17 7' }),
+        h('path', { d: 'M9 7h8v8' }),
+      )
+    }
+
+    /* ---------------------------------------------------------------- *
+     * Trigger & Popover
+     * ---------------------------------------------------------------- */
+
+    function FooterAction() {
+      const snapshot = useSnapshot()
+      const t = copy()
+      const summary = summarizeBalance(snapshot.account)
+      const signedOut = snapshot.account?.signedIn === false
+      const empty = !summary || summary.total <= 0
+      const ratio = summary ? computeRingRatio(summary.total) : 0.72
+      const period = snapshot.period
+      const periodName = isChinese() ? period.labelZh : period.labelEn
+
+      const tooltip = [
+        summary ? `${t.currentBalance}: ${fmtMoney(summary.total, summary.currency)}` : signedOut ? t.signedOut : t.entryTitle,
+        `${periodName} (${period.range})`,
+      ].join(' · ')
+
+      function onClick(event) {
+        const rect = event.currentTarget.getBoundingClientRect()
+        const next = !state.open
+        setState({
+          open: next,
+          entryEl: next ? event.currentTarget : state.entryEl,
+          anchor: next
+            ? { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
+            : state.anchor,
+          period: getBeijingPricingPeriod(),
+        })
+        if (next) load(clientCtx, { force: Date.now() - state.updatedAt > STALE_MS })
+      }
+
+      return h(
+        'button',
+        {
+          type: 'button',
+          className: 'cbr-trigger',
+          title: tooltip,
+          'aria-label': tooltip,
+          'aria-haspopup': 'dialog',
+          'aria-controls': POPOVER_ID,
+          'aria-expanded': snapshot.open ? 'true' : 'false',
+          onClick,
+        },
+        h(RingGlyph, { ratio, color: period.color, empty }),
+      )
+    }
+
+    function computePopoverStyle(anchor) {
+      const vw = window.innerWidth || 1280
+      const vh = window.innerHeight || 800
+      const width = Math.min(256, vw - 24)
+      if (!anchor) {
+        return { left: '16px', bottom: '56px', width: `${width}px` }
+      }
+      const left = Math.max(12, Math.min(anchor.right + 8, vw - width - 12))
+      const bottom = Math.max(12, vh - anchor.bottom)
+      return { left: `${Math.round(left)}px`, bottom: `${Math.round(bottom)}px`, width: `${width}px` }
+    }
+
+    function splitBalanceParts(amount, currency) {
+      const symbol = currency === 'USD' ? '$' : '¥'
+      const text = Number.isFinite(amount) ? amount.toFixed(2) : '—'
+      return { symbol, text }
+    }
+
+    function Popover() {
+      const snapshot = useSnapshot()
+      const t = copy()
+      const [, forceViewport] = useState(0)
+
+      useEffect(() => {
+        if (!snapshot.open) return undefined
+        const onKey = (event) => {
+          if (event.defaultPrevented || event.key !== 'Escape') return
+          event.preventDefault()
+          setState({ open: false })
+          state.entryEl?.focus?.()
+        }
+        const onResize = () => forceViewport((v) => v + 1)
+        window.addEventListener('keydown', onKey)
+        window.addEventListener('resize', onResize)
+        return () => {
+          window.removeEventListener('keydown', onKey)
+          window.removeEventListener('resize', onResize)
+        }
+      }, [snapshot.open])
+
+      if (!snapshot.open) return null
+
+      const account = snapshot.account
+      const summary = summarizeBalance(account)
+      const period = snapshot.period
+      const periodName = isChinese() ? period.labelZh : period.labelEn
+      const busy = snapshot.status === 'loading' || Boolean(inflight)
+      const style = computePopoverStyle(snapshot.anchor)
+      const parts = summary ? splitBalanceParts(summary.total, summary.currency) : null
+      const meterPct = summary ? Math.round(computeRingRatio(summary.total) * 100) : 0
+
+      return h(
+        React.Fragment,
+        null,
+        h('div', {
+          className: 'cbr-scrim',
+          onClick: () => setState({ open: false }),
+        }),
+        h(
+          'div',
+          {
+            id: POPOVER_ID,
+            className: 'cbr-popover',
+            style,
+            role: 'dialog',
+            'aria-labelledby': POPOVER_TITLE_ID,
+          },
+          h(
+            'div',
+            { className: 'cbr-head' },
+            h('span', { id: POPOVER_TITLE_ID, className: 'cbr-head__title' }, t.sourceName),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'cbr-iconbtn',
+                title: t.refresh,
+                'aria-label': t.refresh,
+                'data-busy': busy ? 'true' : 'false',
+                onClick: () => load(clientCtx, { force: true }),
+              },
+              h(RefreshIcon),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'cbr-hero' },
+            summary
+              ? h(
+                  React.Fragment,
+                  null,
+                  h(
+                    'div',
+                    { className: 'cbr-hero__amount' },
+                    h('span', { className: 'cbr-hero__currency' }, parts.symbol),
+                    h('span', { className: 'cbr-hero__value' }, parts.text),
+                  ),
+                  h(
+                    'div',
+                    { className: 'cbr-meter' },
+                    h(
+                      'div',
+                      { className: 'cbr-meter__track' },
+                      h('div', { className: 'cbr-meter__fill', style: { width: `${meterPct}%` } }),
+                    ),
+                    h('span', { className: 'cbr-meter__hint' }, `${meterPct}%`),
+                  ),
+                  summary.granted > 0
+                    ? h(
+                        'div',
+                        { className: 'cbr-sub' },
+                        `${t.toppedUp} ${fmtMoney(summary.toppedUp, summary.currency)} · ${t.granted} ${fmtMoney(summary.granted, summary.currency)}`,
+                      )
+                    : null,
+                )
+              : account?.signedIn === false
+                ? h('div', { className: 'cbr-note' }, t.signedOut)
+                : snapshot.error
+                  ? h(
+                      'div',
+                      { className: 'cbr-note' },
+                      h('span', null, t.failed),
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'cbr-retry',
+                          onClick: () => load(clientCtx, { force: true }),
+                        },
+                        t.retry,
+                      ),
+                    )
+                  : h('div', { className: 'cbr-note' }, t.loading),
+          ),
+          h('div', { className: 'cbr-divider' }),
+          h(
+            'div',
+            { className: 'cbr-row' },
+            h('span', { className: 'cbr-row__label' }, t.pricingPeriod),
+            h(
+              'span',
+              { className: 'cbr-pill', 'data-peak': period.isPeak ? 'true' : 'false' },
+              h('span', { className: 'cbr-dot', style: { background: period.color } }),
+              h('span', null, `${periodName} · ${period.range}`),
+            ),
+          ),
+          h('div', { className: 'cbr-divider' }),
+          h(
+            'div',
+            { className: 'cbr-foot' },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'cbr-linkbtn',
+                onClick: () => openUsagePage(account?.usageUrl),
+              },
+              h('span', null, t.manageUsage),
+              h(ArrowUpRightIcon),
+            ),
+          ),
+        ),
+      )
+    }
+
+    /* ---------------------------------------------------------------- *
+     * Plugin Entry
+     * ---------------------------------------------------------------- */
+
+    return {
+      inject: ['slots', 'locale', 'remote', 'remote.account'],
+
+      apply(ctx) {
+        clientCtx = ctx
+        ctx.effect(installStyles)
+
+        ctx.effect(() => {
+          if (typeof ctx.on !== 'function') return () => {}
+          const dispose = ctx.on('locale/change', () => setState({}))
+          return () => dispose()
+        })
+
+        ctx.slots.inject('sidebar.footer.action', () =>
+          ctx.slots.register(
+            {
+              name: 'sidebar.footer.action',
+              id: 'codex-balance-ring',
+              order: 40,
+              label: () => copy().entryTitle,
+            },
+            FooterAction,
+          ),
+        )
+
+        ctx.slots.inject('shell.overlay', () =>
+          ctx.slots.register(
+            {
+              name: 'shell.overlay',
+              id: 'codex-balance-ring-popover',
+              order: 40,
+            },
+            Popover,
+          ),
+        )
+
+        ctx.effect(() => {
+          const warm = setTimeout(() => load(ctx).catch(() => {}), 1_200)
+
+          timer = setInterval(() => {
+            const nextPeriod = getBeijingPricingPeriod()
+            if (nextPeriod.isPeak !== state.period.isPeak) {
+              setState({ period: nextPeriod })
+            }
+            const interval = state.open ? REFRESH_OPEN_MS : REFRESH_IDLE_MS
+            if (Date.now() - state.updatedAt >= interval) {
+              load(ctx).catch(() => {})
+            }
+          }, TICK_MS)
+
+          const wake = () => {
+            if (document.visibilityState === 'hidden') return
+            setState({ period: getBeijingPricingPeriod() })
+            if (Date.now() - state.updatedAt >= 2_000) {
+              load(ctx, { force: true }).catch(() => {})
+            }
+          }
+          window.addEventListener('focus', wake)
+          document.addEventListener('visibilitychange', wake)
+
+          return () => {
+            clearTimeout(warm)
+            if (timer) clearInterval(timer)
+            timer = null
+            window.removeEventListener('focus', wake)
+            document.removeEventListener('visibilitychange', wake)
+          }
+        })
+      },
+    }
+  },
+})

@@ -1,0 +1,14 @@
+# dsh-codex-balance-ring
+
+## 项目定位
+- 零依赖 ESM 本地插件（`index.js` + `client.js` + `cordis.patch.yml`），归属于 `dsh-plugins` Monorepo（`packages/dsh-codex-balance-ring`）。
+
+## 视觉与行为红线
+- **外圈与基准**：左下角触发器尺寸 `38×38px`（SVG `28×28`），外圈固定中性灰（`currentColor`），以 **20 元** 为满圈基准顺时针绘制。
+- **峰谷状态**：仅中心旋转菱形随北京时间（`UTC+8`）动态变色——峰值（`08:30–00:30`）红 `#ef4444`，谷值（`00:30–08:30`）绿 `#22c55e`。
+- **原生浮层**：紧贴圆环右侧弹出，使用原生 `var(--dsw-alias-bg-base)` 与大号余额 Hero；「管理用量」必须用 `window.open(..., '_blank', 'noopener,noreferrer')`，禁止调用无关闭栏的 `dshPlatform.open`。
+
+## 校验命令
+- `node --check client.js`
+- `node --check index.js`
+- 仓库根目录：`node scripts/validate.mjs`

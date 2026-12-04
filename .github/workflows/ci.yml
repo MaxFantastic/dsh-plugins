@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  validate-and-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate all plugin packages
+        run: node scripts/validate.mjs
+
+      - name: Pack all plugin packages
+        shell: bash
+        run: |
+          for dir in packages/*/; do
+            pkg="$(basename "$dir")"
+            echo "Packing $pkg..."
+            node scripts/pack-plugin.mjs "$pkg"
+            tar -tzf "dist/${pkg}-"*.tgz
+          done
