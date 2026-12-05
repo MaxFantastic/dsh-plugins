@@ -6,11 +6,8 @@ Virtual `Dual-Mode` model for DeepSeek Harness that routes requests between a co
 ## 核心特性
 
 - **零干扰可选架构**：在模型选择器里作为独立模型 `Dual-Mode` 出现。平时使用常规单模型时零开销、零注入；切到 `Dual-Mode` 才生效。
-- **原生设置页面即时热改**：打开 **设置 → 双模型协作**，从当前已配置的所有在线模型中分别下拉选择：
-  - **思考模型（Planner / Orchestrator）**
-  - **工人模型（Worker / Executor）**
-  - **辅助后台调用去向**（会话标题、摘要、压缩等默认走工人模型）
-  - 修改后直接写入 `cordis.patch.yml` 并即时热生效，无需重启。
+- **专属识别图标与精致设置页**：在 **设置 → 双模型协作** 注册了独立的节点分流图标，提供实时 `思考 ⇄ 工人` 调度链路预览、两栏下拉选型、阶段切换策略卡片与辅助调用分段开关；修改即时热生效，无需重启。
+- **首页模型选择器增强展示**：在输入框底部切到 `Dual-Mode` 时，以主标题 + 次级静音摘要形式展示当前分配（例如 `Dual-Mode  DeepSeek-V41-Flash · Plan 联动` 或 `Dual-Mode  V4-Pro → V41-Flash`），一目了然。
 - **双切换策略**：
   1. **原生 Plan Mode 联动（默认推荐）**：开启 `/plan` 时自动路由到思考模型；批准退出 Plan Mode 后切给工人模型执行。
   2. **自动两阶段交接（Auto-Orchestrator）**：每轮用户发言先由思考模型评估，简单问题直接回答；需要改代码/多步操作时调用 `dual_handoff_to_worker` 移交工人模型执行，遇阻或验证连续失败时通过 `dual_escalate_to_planner` 退回思考模型复盘。
@@ -23,12 +20,12 @@ Virtual `Dual-Mode` model for DeepSeek Harness that routes requests between a co
 在 DeepSeek Harness 中打开 **插件（Plugins） → 添加插件（Add Plugin）**，填入以下 Release `.tgz` 地址：
 
 ```text
-https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-dual-mode-v0.1.2/dsh-dual-mode-0.1.2.tgz
+https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-dual-mode-v0.2.0/dsh-dual-mode-0.2.0.tgz
 ```
 
 ### 2. 通过 `dsh` CLI 安装
 ```sh
-dsh plugin --profile <profile> add https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-dual-mode-v0.1.2/dsh-dual-mode-0.1.2.tgz
+dsh plugin --profile <profile> add https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-dual-mode-v0.2.0/dsh-dual-mode-0.2.0.tgz
 ```
 
 ## License

@@ -33,7 +33,7 @@
 | 插件 | 当前版本 | 核心能力 | 兼容 DSH 版本 | 直装归档（Release） |
 | :--- | :---: | :--- | :---: | :---: |
 | [`dsh-codex-balance-ring`](./packages/dsh-codex-balance-ring/README.md) | `v0.1.2` | 左下角 38×38px 余额进度环、20 元满圈、北京时间峰谷红/绿 DeepSeek 鲸鱼、原生余额浮层 | `>=0.2.2-rc.1 <0.3.0-0` | [下载 `.tgz`](https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-codex-balance-ring-v0.1.2/dsh-codex-balance-ring-0.1.2.tgz) · [`.sha256`](https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-codex-balance-ring-v0.1.2/dsh-codex-balance-ring-0.1.2.tgz.sha256) |
-| [`dsh-dual-mode`](./packages/dsh-dual-mode/README.md) | `v0.1.2` | 可切换虚拟模型 `Dual-Mode`，设置页动态分配「思考模型」与「工人模型」（支持 Plan Mode 联动 / 自动两阶段交接） | `>=0.2.2-rc.1 <0.3.0-0` | [下载 `.tgz`](https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-dual-mode-v0.1.2/dsh-dual-mode-0.1.2.tgz) · [`.sha256`](https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-dual-mode-v0.1.2/dsh-dual-mode-0.1.2.tgz.sha256) |
+| [`dsh-dual-mode`](./packages/dsh-dual-mode/README.md) | `v0.2.0` | 可切换虚拟模型 `Dual-Mode`，设置页实时链路分配与首页模型栏双模型摘要展示 | `>=0.2.2-rc.1 <0.3.0-0` | [下载 `.tgz`](https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-dual-mode-v0.2.0/dsh-dual-mode-0.2.0.tgz) · [`.sha256`](https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-dual-mode-v0.2.0/dsh-dual-mode-0.2.0.tgz.sha256) |
 
 ---
 
