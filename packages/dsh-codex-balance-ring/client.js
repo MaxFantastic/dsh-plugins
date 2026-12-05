@@ -2,7 +2,8 @@
  * Minimalist Codex-style balance ring plugin for DeepSeek Harness.
  * - Circular progress ring proportional to account balance (20 CNY = full ring)
  * - Outer ring stays neutral gray; center diamond turns red during Beijing peak
- *   hours (08:30-00:30) and green during off-peak hours (00:30-08:30)
+ *   hours (Mon-Fri 09:00-12:00 & 14:00-18:00, excluding CN public holidays) and
+ *   green during off-peak hours (weekday off-peak, weekends, CN public holidays)
  * - Click opens a clean Codex-style popover showing exact remaining balance
  */
 window.__ModuleLoader__.load({
@@ -94,27 +95,134 @@ window.__ModuleLoader__.load({
      * ---------------------------------------------------------------- */
 
     /**
-     * DeepSeek off-peak window in Beijing Time (UTC+8): 00:30 <= t < 08:30.
+     * Official Chinese public holidays (2027) per State Council notice.
+     * Peak pricing does not apply on Chinese public holidays or weekends.
+     */
+    const CN_PUBLIC_HOLIDAYS = new Set([
+      // 元旦 (Jan 1-3)
+      '2027-01-01',
+      '2027-01-02',
+      '2027-01-03',
+      // 春节 (Feb 5-13)
+      '2027-02-05',
+      '2027-02-06',
+      '2027-02-07',
+      '2027-02-08',
+      '2027-02-09',
+      '2027-02-10',
+      '2027-02-11',
+      '2027-02-12',
+      '2027-02-13',
+      // 清明节 (Apr 3-5)
+      '2027-04-03',
+      '2027-04-04',
+      '2027-04-05',
+      // 劳动节 (May 1-5)
+      '2027-05-01',
+      '2027-05-02',
+      '2027-05-03',
+      '2027-05-04',
+      '2027-05-05',
+      // 端午节 (Jun 9)
+      '2027-06-09',
+      // 中秋节 (Sep 15)
+      '2027-09-15',
+      // 国庆节 (Oct 1-7)
+      '2027-10-01',
+      '2027-10-02',
+      '2027-10-03',
+      '2027-10-04',
+      '2027-10-05',
+      '2027-10-06',
+      '2027-10-07',
+    ])
+
+    function formatBeijingDateKey(bjDate) {
+      const y = bjDate.getUTCFullYear()
+      const m = String(bjDate.getUTCMonth() + 1).padStart(2, '0')
+      const d = String(bjDate.getUTCDate()).padStart(2, '0')
+      return `${y}-${m}-${d}`
+    }
+
+    /**
+     * DeepSeek official peak/off-peak pricing in Beijing Time (UTC+8):
+     * - Peak (red): Mon-Fri 09:00-12:00 & 14:00-18:00 (excluding CN public holidays)
+     * - Off-peak (green, 50% off): all other times, weekends all day, CN public holidays all day
      */
     function getBeijingPricingPeriod(now = new Date()) {
-      const utcMinutes = now.getUTCHours() * 60 + now.getUTCMinutes()
-      const bjMinutes = (utcMinutes + 480) % 1440
-      const isOffPeak = bjMinutes >= 30 && bjMinutes < 510
-      if (isOffPeak) {
+      const bj = new Date(now.getTime() + 8 * 60 * 60 * 1000)
+      const dateKey = formatBeijingDateKey(bj)
+      const weekday = bj.getUTCDay()
+      const minutes = bj.getUTCHours() * 60 + bj.getUTCMinutes()
+
+      if (CN_PUBLIC_HOLIDAYS.has(dateKey)) {
         return {
           isPeak: false,
           labelZh: '谷值',
           labelEn: 'Off-peak',
-          range: '00:30–08:30',
+          rangeZh: '节假日全天',
+          rangeEn: 'Holiday',
+          range: '节假日全天',
           color: '#22c55e',
         }
       }
+
+      if (weekday === 0 || weekday === 6) {
+        return {
+          isPeak: false,
+          labelZh: '谷值',
+          labelEn: 'Off-peak',
+          rangeZh: '周末全天',
+          rangeEn: 'Weekend',
+          range: '周末全天',
+          color: '#22c55e',
+        }
+      }
+
+      if (minutes >= 540 && minutes < 720) {
+        return {
+          isPeak: true,
+          labelZh: '峰值',
+          labelEn: 'Peak',
+          rangeZh: '09:00–12:00',
+          rangeEn: '09:00–12:00',
+          range: '09:00–12:00',
+          color: '#ef4444',
+        }
+      }
+
+      if (minutes >= 840 && minutes < 1080) {
+        return {
+          isPeak: true,
+          labelZh: '峰值',
+          labelEn: 'Peak',
+          rangeZh: '14:00–18:00',
+          rangeEn: '14:00–18:00',
+          range: '14:00–18:00',
+          color: '#ef4444',
+        }
+      }
+
+      if (minutes >= 720 && minutes < 840) {
+        return {
+          isPeak: false,
+          labelZh: '谷值',
+          labelEn: 'Off-peak',
+          rangeZh: '12:00–14:00',
+          rangeEn: '12:00–14:00',
+          range: '12:00–14:00',
+          color: '#22c55e',
+        }
+      }
+
       return {
-        isPeak: true,
-        labelZh: '峰值',
-        labelEn: 'Peak',
-        range: '08:30–00:30',
-        color: '#ef4444',
+        isPeak: false,
+        labelZh: '谷值',
+        labelEn: 'Off-peak',
+        rangeZh: '18:00–09:00',
+        rangeEn: '18:00–09:00',
+        range: '18:00–09:00',
+        color: '#22c55e',
       }
     }
 
@@ -463,10 +571,11 @@ window.__ModuleLoader__.load({
       const ratio = summary ? computeRingRatio(summary.total) : 0.72
       const period = snapshot.period
       const periodName = isChinese() ? period.labelZh : period.labelEn
+      const periodRange = isChinese() ? period.rangeZh : period.rangeEn
 
       const tooltip = [
         summary ? `${t.currentBalance}: ${fmtMoney(summary.total, summary.currency)}` : signedOut ? t.signedOut : t.entryTitle,
-        `${periodName} (${period.range})`,
+        `${periodName} (${periodRange})`,
       ].join(' · ')
 
       function onClick(event) {
@@ -545,6 +654,7 @@ window.__ModuleLoader__.load({
       const summary = summarizeBalance(account)
       const period = snapshot.period
       const periodName = isChinese() ? period.labelZh : period.labelEn
+      const periodRange = isChinese() ? period.rangeZh : period.rangeEn
       const busy = snapshot.status === 'loading' || Boolean(inflight)
       const style = computePopoverStyle(snapshot.anchor)
       const parts = summary ? splitBalanceParts(summary.total, summary.currency) : null
@@ -642,7 +752,7 @@ window.__ModuleLoader__.load({
               'span',
               { className: 'cbr-pill', 'data-peak': period.isPeak ? 'true' : 'false' },
               h('span', { className: 'cbr-dot', style: { background: period.color } }),
-              h('span', null, `${periodName} · ${period.range}`),
+              h('span', null, `${periodName} · ${periodRange}`),
             ),
           ),
           h('div', { className: 'cbr-divider' }),
@@ -709,7 +819,7 @@ window.__ModuleLoader__.load({
 
           timer = setInterval(() => {
             const nextPeriod = getBeijingPricingPeriod()
-            if (nextPeriod.isPeak !== state.period.isPeak) {
+            if (nextPeriod.isPeak !== state.period.isPeak || nextPeriod.rangeZh !== state.period.rangeZh) {
               setState({ period: nextPeriod })
             }
             const interval = state.open ? REFRESH_OPEN_MS : REFRESH_IDLE_MS
