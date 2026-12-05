@@ -3,6 +3,8 @@
 极简 Codex 风格 DeepSeek Harness 余额圆环插件。  
 Minimalist Codex-style DeepSeek balance ring with Beijing peak/off-peak pricing indicator and native popover for DeepSeek Harness.
 
+![dsh-codex-balance-ring preview](./assets/screenshot-1.png)
+
 ## 特性
 
 - **左下角圆环触发器**：`38×38px` 极简纯图形进度环 + 中心 DeepSeek 鲸鱼图标；外圈固定中性灰，以 `20 元` 为满圈基准顺时针绘制（`≥ 20` 元满圈，`0` 元空环）。

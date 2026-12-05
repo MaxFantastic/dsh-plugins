@@ -3,6 +3,8 @@
 为 DeepSeek Harness 提供一个可随时切换的 **`Dual-Mode`** 虚拟模型，并在 **设置 → 双模型协作** 中自由指定「思考模型（Planner）」与「工人模型（Worker）」。  
 Virtual `Dual-Mode` model for DeepSeek Harness that routes requests between a configurable Planner (Orchestrator) and Worker (Executor) model.
 
+![dsh-dual-mode preview](./assets/screenshot-1.png)
+
 ## 核心特性
 
 - **零干扰可选架构**：在模型选择器里作为独立模型 `Dual-Mode` 出现。平时使用常规单模型时零开销、零注入；切到 `Dual-Mode` 才生效。
