@@ -77,24 +77,33 @@ export function apply(ctx, config) {
       return { id: provider, name: 'Dual-Mode' }
     }
 
-    async listModels() {
+    async listModels(provider) {
+      const cfg = readConfig()
+      const plannerInfo = await safeResolveTargetInfo(cfg.plannerProvider, cfg.plannerModel)
+      const workerInfo =
+        cfg.plannerProvider === cfg.workerProvider && cfg.plannerModel === cfg.workerModel
+          ? plannerInfo
+          : await safeResolveTargetInfo(cfg.workerProvider, cfg.workerModel)
+      const merged = mergeModelCapabilities(plannerInfo, workerInfo, provider || DUAL_MODE_PROVIDER, DUAL_MODE_MODEL)
       return [
         {
+          provider: provider || DUAL_MODE_PROVIDER,
           id: DUAL_MODE_MODEL,
           name: 'Dual-Mode',
-          description: 'Dual-model orchestrator + worker router. Configure roles in Settings -> Dual-Mode.',
+          description: `Planner: ${cfg.plannerProvider}/${cfg.plannerModel} · Worker: ${cfg.workerProvider}/${cfg.workerModel}`,
+          ...(merged.inputModalities ? { inputModalities: merged.inputModalities } : {}),
         },
       ]
     }
 
-    async resolveModel(_provider, _model, signal) {
+    async resolveModel(provider, model, signal) {
       const cfg = readConfig()
       const sameTarget = cfg.plannerProvider === cfg.workerProvider && cfg.plannerModel === cfg.workerModel
       const plannerInfo = await safeResolveTargetInfo(cfg.plannerProvider, cfg.plannerModel, signal)
       const workerInfo = sameTarget
         ? plannerInfo
         : await safeResolveTargetInfo(cfg.workerProvider, cfg.workerModel, signal)
-      return mergeModelCapabilities(plannerInfo, workerInfo)
+      return mergeModelCapabilities(plannerInfo, workerInfo, provider || DUAL_MODE_PROVIDER, model || DUAL_MODE_MODEL)
     }
 
     async *stream(options) {

@@ -77,10 +77,17 @@ function positiveMin(a, b) {
 /**
  * Compute conservative capability metadata for the virtual Dual-Mode model by
  * intersecting the configured Planner and Worker capabilities.
+ * Matches DSH `LlmResolvedModelInfo` (`context: { contextWindow }`).
  */
-export function mergeModelCapabilities(plannerInfo, workerInfo) {
-  const contextWindow = positiveMin(plannerInfo?.contextWindow, workerInfo?.contextWindow)
-  const maxTokens = positiveMin(plannerInfo?.maxTokens, workerInfo?.maxTokens)
+export function mergeModelCapabilities(
+  plannerInfo,
+  workerInfo,
+  provider = DUAL_MODE_PROVIDER,
+  id = DUAL_MODE_MODEL,
+) {
+  const pCtx = plannerInfo?.context?.contextWindow ?? plannerInfo?.contextWindow
+  const wCtx = workerInfo?.context?.contextWindow ?? workerInfo?.contextWindow
+  const contextWindow = positiveMin(pCtx, wCtx)
 
   const pMod = Array.isArray(plannerInfo?.inputModalities) ? plannerInfo.inputModalities : null
   const wMod = Array.isArray(workerInfo?.inputModalities) ? workerInfo.inputModalities : null
@@ -95,14 +102,15 @@ export function mergeModelCapabilities(plannerInfo, workerInfo) {
   }
 
   const merged = {
-    provider: DUAL_MODE_PROVIDER,
-    id: DUAL_MODE_MODEL,
+    provider: provider || DUAL_MODE_PROVIDER,
+    id: id || DUAL_MODE_MODEL,
     name: 'Dual-Mode',
     systemPromptUpdate: 'in-history',
     toolUpdate: 'addition-only',
   }
-  if (contextWindow !== undefined) merged.contextWindow = contextWindow
-  if (maxTokens !== undefined) merged.maxTokens = maxTokens
+  if (contextWindow !== undefined && Math.floor(contextWindow) > 0) {
+    merged.context = { contextWindow: Math.floor(contextWindow) }
+  }
   if (inputModalities !== undefined) merged.inputModalities = inputModalities
   return merged
 }

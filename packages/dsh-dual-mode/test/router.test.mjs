@@ -101,20 +101,20 @@ test('same planner and worker placeholder config resolves cleanly', () => {
 
 test('mergeModelCapabilities computes conservative intersection', () => {
   const merged = mergeModelCapabilities(
-    { contextWindow: 1000000, maxTokens: 64000, inputModalities: ['text'] },
-    { contextWindow: 128000, maxTokens: 32000, inputModalities: ['text', 'image'] },
+    { context: { contextWindow: 1000000 }, inputModalities: ['text'] },
+    { context: { contextWindow: 128000 }, inputModalities: ['text', 'image'] },
+    DUAL_MODE_PROVIDER,
+    DUAL_MODE_MODEL,
   )
   assert.equal(merged.provider, DUAL_MODE_PROVIDER)
   assert.equal(merged.id, DUAL_MODE_MODEL)
-  assert.equal(merged.contextWindow, 128000)
-  assert.equal(merged.maxTokens, 32000)
+  assert.deepEqual(merged.context, { contextWindow: 128000 })
   assert.deepEqual(merged.inputModalities, ['text'])
 })
 
 test('mergeModelCapabilities handles partial or absent metadata gracefully', () => {
-  const merged = mergeModelCapabilities(undefined, { contextWindow: 200000, inputModalities: ['text', 'image'] })
-  assert.equal(merged.contextWindow, 200000)
-  assert.equal(merged.maxTokens, undefined)
+  const merged = mergeModelCapabilities(undefined, { contextWindow: 200000.8, inputModalities: ['text', 'image'] })
+  assert.deepEqual(merged.context, { contextWindow: 200000 })
   assert.deepEqual(merged.inputModalities, ['text', 'image'])
 })
 
