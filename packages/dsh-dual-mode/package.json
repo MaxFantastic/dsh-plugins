@@ -1,6 +1,6 @@
 {
   "name": "dsh-dual-mode",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "Dual-model orchestrator + worker router virtual model for DeepSeek Harness, with live Settings UI for assigning Planner and Worker models.",
   "author": "MaxFantastic",
@@ -64,6 +64,7 @@
     },
     "client": {
       "platform": "web",
+      "immediately": true,
       "inject": [
         "@deepseek-ai/dsh-api-remotes",
         "@deepseek-ai/dsh-client-locale",

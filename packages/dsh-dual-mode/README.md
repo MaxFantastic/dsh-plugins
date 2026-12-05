@@ -23,12 +23,12 @@ Virtual `Dual-Mode` model for DeepSeek Harness that routes requests between a co
 在 DeepSeek Harness 中打开 **插件（Plugins） → 添加插件（Add Plugin）**，填入以下 Release `.tgz` 地址：
 
 ```text
-https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-dual-mode-v0.1.1/dsh-dual-mode-0.1.1.tgz
+https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-dual-mode-v0.1.2/dsh-dual-mode-0.1.2.tgz
 ```
 
 ### 2. 通过 `dsh` CLI 安装
 ```sh
-dsh plugin --profile <profile> add https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-dual-mode-v0.1.1/dsh-dual-mode-0.1.1.tgz
+dsh plugin --profile <profile> add https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-dual-mode-v0.1.2/dsh-dual-mode-0.1.2.tgz
 ```
 
 ## License

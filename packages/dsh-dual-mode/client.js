@@ -461,7 +461,8 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'remote'],
+      name: 'dsh-dual-mode',
+      inject: ['slots', 'locale', 'remote', 'remote.session', 'remote.settings'],
 
       apply(ctx) {
         ctx.effect(installStyles)
