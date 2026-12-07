@@ -1,23 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-label="dsh-plugins banner">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-label="dsh-plugins 5-plugin suite banner">
   <defs>
     <linearGradient id="bg-dsh" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#090D16"/>
-      <stop offset="55%" stop-color="#111827"/>
-      <stop offset="100%" stop-color="#0C1422"/>
+      <stop offset="0%" stop-color="#080C14"/>
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#09111F"/>
     </linearGradient>
-    <radialGradient id="glow-emerald" cx="78%" cy="48%" r="42%">
-      <stop offset="0%" stop-color="#22C55E" stop-opacity="0.22"/>
+    <radialGradient id="glow-indigo" cx="76%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#4D6BFE" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#4D6BFE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-emerald" cx="84%" cy="74%" r="42%">
+      <stop offset="0%" stop-color="#22C55E" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glow-crimson" cx="84%" cy="56%" r="36%">
-      <stop offset="0%" stop-color="#EF4444" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#EF4444" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="ring-stroke" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#E2E8F0"/>
-      <stop offset="55%" stop-color="#94A3B8"/>
-      <stop offset="100%" stop-color="#475569"/>
-    </linearGradient>
     <pattern id="grid-dsh" width="32" height="32" patternUnits="userSpaceOnUse">
       <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E293B" stroke-width="1"/>
     </pattern>
@@ -25,63 +20,110 @@
 
   <rect width="1280" height="360" rx="20" fill="url(#bg-dsh)"/>
   <rect width="1280" height="360" rx="20" fill="url(#grid-dsh)" opacity="0.45"/>
+  <rect width="1280" height="360" rx="20" fill="url(#glow-indigo)"/>
   <rect width="1280" height="360" rx="20" fill="url(#glow-emerald)"/>
-  <rect width="1280" height="360" rx="20" fill="url(#glow-crimson)"/>
   <rect x="1.5" y="1.5" width="1277" height="357" rx="19" fill="none" stroke="#1F2937" stroke-width="2"/>
 
-  <!-- Left Content -->
-  <g transform="translate(72, 68)">
-    <rect x="0" y="0" width="248" height="30" rx="15" fill="#1E293B" stroke="#334155" stroke-width="1"/>
-    <circle cx="18" cy="15" r="5" fill="#22C55E"/>
-    <text x="32" y="20" fill="#CBD5E1" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="13" font-weight="600" letter-spacing="0.6">DEEPSEEK HARNESS PLUGINS</text>
+  <!-- Left Hero Column -->
+  <g transform="translate(64, 64)">
+    <rect x="0" y="0" width="292" height="30" rx="15" fill="#162033" stroke="#334155" stroke-width="1"/>
+    <circle cx="17" cy="15" r="4.5" fill="#22C55E"/>
+    <text x="30" y="19.5" fill="#CBD5E1" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="600" letter-spacing="0.5">DEEPSEEK HARNESS · 5-PLUGIN SUITE</text>
 
-    <text x="0" y="96" fill="#F8FAFC" font-family="'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif" font-size="60" font-weight="800" letter-spacing="-1">dsh-plugins</text>
-    <text x="2" y="138" fill="#94A3B8" font-family="'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif" font-size="21" font-weight="500">面向 DeepSeek Harness (DSH) 的极简插件 Monorepo · 开箱即装</text>
+    <text x="0" y="96" fill="#F8FAFC" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif" font-size="58" font-weight="800" letter-spacing="-1.2">dsh-plugins</text>
+    <text x="2" y="136" fill="#94A3B8" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif" font-size="19.5" font-weight="500">面向 DeepSeek Harness 的极简效率与安全插件套件</text>
 
-    <!-- Feature Pills -->
     <g transform="translate(0, 174)">
-      <rect x="0" y="0" width="136" height="34" rx="8" fill="#131C2E" stroke="#334155" stroke-width="1"/>
-      <text x="68" y="22" text-anchor="middle" fill="#E2E8F0" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="600">Pre-packed .tgz</text>
+      <rect x="0" y="0" width="134" height="34" rx="8" fill="#121B2E" stroke="#334155" stroke-width="1"/>
+      <text x="67" y="21.5" text-anchor="middle" fill="#86EFAC" font-family="'JetBrains Mono', Consolas, monospace" font-size="12.5" font-weight="600">Zero-Build ESM</text>
 
-      <rect x="148" y="0" width="136" height="34" rx="8" fill="#131C2E" stroke="#334155" stroke-width="1"/>
-      <text x="216" y="22" text-anchor="middle" fill="#86EFAC" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="600">Zero-Build ESM</text>
+      <rect x="146" y="0" width="142" height="34" rx="8" fill="#121B2E" stroke="#334155" stroke-width="1"/>
+      <text x="217" y="21.5" text-anchor="middle" fill="#E2E8F0" font-family="'JetBrains Mono', Consolas, monospace" font-size="12.5" font-weight="600">Pre-packed .tgz</text>
 
-      <rect x="296" y="0" width="144" height="34" rx="8" fill="#131C2E" stroke="#334155" stroke-width="1"/>
-      <text x="368" y="22" text-anchor="middle" fill="#FCA5A5" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="600">UTC+8 Peak/Off</text>
+      <rect x="300" y="0" width="114" height="34" rx="8" fill="#121B2E" stroke="#334155" stroke-width="1"/>
+      <text x="357" y="21.5" text-anchor="middle" fill="#93C5FD" font-family="'JetBrains Mono', Consolas, monospace" font-size="12.5" font-weight="600">DSH 0.2.2+</text>
     </g>
   </g>
 
-  <!-- Right Balance Ring + Native Popover Preview -->
-  <g transform="translate(815, 52)">
-    <!-- Popover Card -->
-    <rect x="128" y="26" width="268" height="196" rx="16" fill="#141C2B" stroke="#2B374B" stroke-width="1.5"/>
-    <text x="152" y="58" fill="#64748B" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.2">ACCOUNT BALANCE</text>
-    <text x="152" y="102" fill="#F8FAFC" font-family="'Segoe UI', system-ui, sans-serif" font-size="38" font-weight="700">¥ 16.40</text>
-    <text x="152" y="128" fill="#94A3B8" font-family="'Segoe UI', 'Microsoft YaHei UI', sans-serif" font-size="13">充值 ¥14.00 · 赠送 ¥2.40</text>
+  <!-- Right Suite Showcase Glass Frame -->
+  <g transform="translate(592, 34)">
+    <rect x="0" y="0" width="628" height="292" rx="18" fill="#0D1524" fill-opacity="0.88" stroke="#253349" stroke-width="1.4"/>
 
-    <!-- Status Pills -->
-    <rect x="152" y="148" width="112" height="26" rx="13" fill="#052E16" stroke="#166534" stroke-width="1"/>
-    <circle cx="168" cy="161" r="4" fill="#22C55E"/>
-    <text x="180" y="165" fill="#86EFAC" font-family="'Segoe UI', 'Microsoft YaHei UI', sans-serif" font-size="12" font-weight="600">谷值优惠</text>
+    <!-- Row 1: 3 Cards (width 184, gap 14 -> 24 + 184 + 14 + 184 + 14 + 184 + 24 = 628) -->
+    <!-- Card 1: Balance Ring -->
+    <g transform="translate(24, 22)">
+      <rect x="0" y="0" width="184" height="118" rx="13" fill="#131D31" stroke="#28354D" stroke-width="1.2"/>
+      <g transform="translate(16, 16)">
+        <rect x="0" y="0" width="44" height="44" rx="11" fill="#0B1220" stroke="#334155" stroke-width="1"/>
+        <circle cx="22" cy="22" r="15.5" fill="none" stroke="#475569" stroke-opacity="0.45" stroke-width="3.2"/>
+        <circle cx="22" cy="22" r="15.5" fill="none" stroke="#E2E8F0" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="70 98" transform="rotate(-90 22 22)"/>
+        <path d="M23.748 4.482c-.254-.124-.364.113-.512.234-.051.039-.094.09-.137.136-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.156-.708-.311-.955-.65-.172-.241-.219-.51-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.093.172.187.129.323-.082.28-.18.552-.266.833-.055.179-.137.217-.329.14a5.526 5.526 0 01-1.736-1.18c-.857-.828-1.631-1.742-2.597-2.458a11.365 11.365 0 00-.689-.471c-.985-.957.13-1.743.388-1.836.27-.098.093-.432-.779-.428-.872.004-1.67.295-2.687.684a3.055 3.055 0 01-.465.137 9.597 9.597 0 00-2.883-.102c-1.885.21-3.39 1.102-4.497 2.623C.082 8.606-.231 10.684.152 12.85c.403 2.284 1.569 4.175 3.36 5.653 1.858 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.133-.284 4.994-1.86.47.234.962.327 1.78.397.63.059 1.236-.03 1.705-.128.735-.156.684-.837.419-.961-2.155-1.004-1.682-.595-2.113-.926 1.096-1.296 2.746-2.642 3.392-7.003.05-.347.007-.565 0-.845-.004-.17.035-.237.23-.256a4.173 4.173 0 001.545-.475c1.396-.763 1.96-2.015 2.093-3.517.02-.23-.004-.467-.247-.588zM11.581 18c-2.089-1.642-3.102-2.183-3.52-2.16-.392.024-.321.471-.235.763.09.288.207.486.371.739.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.167-1.361-.802-2.5-1.86-3.301-3.307-.774-1.393-1.224-2.887-1.298-4.482-.02-.386.093-.522.477-.592a4.696 4.696 0 011.529-.039c2.132.312 3.946 1.265 5.468 2.774.868.86 1.525 1.887 2.202 2.891.72 1.066 1.494 2.082 2.48 2.914.348.292.625.514.891.677-.802.09-2.14.11-3.054-.614zm1-6.44a.306.306 0 01.415-.287.302.302 0 01.2.288.306.306 0 01-.31.307.303.303 0 01-.304-.308zm3.11 1.596c-.2.081-.399.151-.59.16a1.245 1.245 0 01-.798-.254c-.274-.23-.47-.358-.552-.758a1.73 1.73 0 01.016-.588c.07-.327-.008-.537-.239-.727-.187-.156-.426-.199-.688-.199a.559.559 0 01-.254-.078c-.11-.054-.2-.19-.114-.358.028-.054.16-.186.192-.21.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.391.451.462.576.685.914.176.265.336.537.445.848.067.195-.019.354-.25.452z" fill="#22C55E" fill-rule="evenodd" clip-rule="evenodd" transform="translate(12.2 12.2) scale(0.84)"/>
+      </g>
+      <circle cx="158" cy="24" r="4" fill="#22C55E"/>
+      <text x="16" y="84" fill="#F8FAFC" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="700">Balance Ring</text>
+      <text x="16" y="102" fill="#94A3B8" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="11.5">鲸鱼峰谷 · 自定义上限</text>
+    </g>
 
-    <rect x="272" y="148" width="100" height="26" rx="13" fill="#3B0D14" stroke="#7F1D1D" stroke-width="1"/>
-    <circle cx="288" cy="161" r="4" fill="#EF4444"/>
-    <text x="300" y="165" fill="#FCA5A5" font-family="'Segoe UI', 'Microsoft YaHei UI', sans-serif" font-size="12" font-weight="600">峰值时段</text>
+    <!-- Card 2: Dual-Mode -->
+    <g transform="translate(222, 22)">
+      <rect x="0" y="0" width="184" height="118" rx="13" fill="#131D31" stroke="#28354D" stroke-width="1.2"/>
+      <g transform="translate(16, 16)">
+        <rect x="0" y="0" width="44" height="44" rx="11" fill="#0B1220" stroke="#334155" stroke-width="1"/>
+        <path d="M16 13h9a6 6 0 0 1 6 6v9" fill="none" stroke="#E2E8F0" stroke-opacity="0.85" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M13 17v9a6 6 0 0 0 6 6h9" fill="none" stroke="#94A3B8" stroke-opacity="0.6" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="13" cy="13" r="4.2" fill="#4D6BFE" stroke="#DBEAFE" stroke-width="1.2"/>
+        <rect x="26.8" y="26.8" width="8.4" height="8.4" rx="2.4" fill="#22C55E" stroke="#DCFCE7" stroke-width="1.2"/>
+      </g>
+      <circle cx="158" cy="24" r="4" fill="#4D6BFE"/>
+      <text x="16" y="84" fill="#F8FAFC" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="700">Dual-Mode</text>
+      <text x="16" y="102" fill="#94A3B8" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="11.5">思考 / 工人双模型调度</text>
+    </g>
 
-    <line x1="152" y1="190" x2="372" y2="190" stroke="#1E293B" stroke-width="1"/>
-    <text x="152" y="208" fill="#60A5FA" font-family="'Segoe UI', 'Microsoft YaHei UI', sans-serif" font-size="12" font-weight="600">管理用量 ↗</text>
+    <!-- Card 3: Command Guard -->
+    <g transform="translate(420, 22)">
+      <rect x="0" y="0" width="184" height="118" rx="13" fill="#131D31" stroke="#28354D" stroke-width="1.2"/>
+      <g transform="translate(16, 16)">
+        <rect x="0" y="0" width="44" height="44" rx="11" fill="#0B1220" stroke="#334155" stroke-width="1"/>
+        <path d="M22 7.5 34.5 12.5v9.8c0 8-5.3 14.1-12.5 16.7-7.2-2.6-12.5-8.7-12.5-16.7v-9.8L22 7.5Z" fill="#131D31" stroke="#4D6BFE" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M16.5 19.2 20.5 23 16.5 26.8" fill="none" stroke="#22C55E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M23 26.8h5.2" fill="none" stroke="#E2E8F0" stroke-width="2.3" stroke-linecap="round"/>
+      </g>
+      <circle cx="158" cy="24" r="4" fill="#38BDF8"/>
+      <text x="16" y="84" fill="#F8FAFC" font-family="'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="700">Command Guard</text>
+      <text x="16" y="102" fill="#94A3B8" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="11.5">白名单放行 · 改后自检</text>
+    </g>
 
-    <!-- Enlarged 38px Balance Ring Widget -->
-    <g transform="translate(52, 148)">
-      <circle cx="0" cy="0" r="64" fill="#0D1422" stroke="#1E293B" stroke-width="2"/>
-      <!-- Background Track -->
-      <circle cx="0" cy="0" r="48" fill="none" stroke="#283548" stroke-width="9"/>
-      <!-- Progress Arc (approx 82% of 20 RMB) -->
-      <circle cx="0" cy="0" r="48" fill="none" stroke="url(#ring-stroke)" stroke-width="9" stroke-linecap="round" stroke-dasharray="246 302" transform="rotate(-90)"/>
-      <!-- Center Peak/Off-peak Diamond (split emerald & red glow accent) -->
-      <polygon points="0,-16 16,0 0,16 -16,0" fill="#22C55E"/>
-      <polygon points="0,-16 16,0 0,16" fill="#EF4444" opacity="0.85"/>
-      <text x="0" y="88" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', Consolas, monospace" font-size="12">20 元满圈 · 38×38px</text>
+    <!-- Row 2: 2 Wide Cards (width 282, gap 16 -> 24 + 282 + 16 + 282 + 24 = 628) -->
+    <!-- Card 4: Project Memory -->
+    <g transform="translate(24, 154)">
+      <rect x="0" y="0" width="282" height="116" rx="13" fill="#131D31" stroke="#28354D" stroke-width="1.2"/>
+      <g transform="translate(18, 26)">
+        <rect x="0" y="0" width="48" height="48" rx="12" fill="#0B1220" stroke="#334155" stroke-width="1"/>
+        <path d="M10.5 30.5 24 37.5l13.5-7" fill="none" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M10.5 23.8 24 30.8l13.5-7" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M24 10.5 37.5 17.5 24 24.5 10.5 17.5 24 10.5Z" fill="#4D6BFE" stroke="#DBEAFE" stroke-width="1.8" stroke-linejoin="round"/>
+      </g>
+      <circle cx="258" cy="24" r="4" fill="#A855F7"/>
+      <text x="82" y="46" fill="#F8FAFC" font-family="'Segoe UI', system-ui, sans-serif" font-size="15.5" font-weight="700">Project Memory</text>
+      <text x="82" y="68" fill="#94A3B8" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="12">跨会话工作区与全局记忆</text>
+      <text x="82" y="88" fill="#64748B" font-family="'JetBrains Mono', Consolas, monospace" font-size="11">/remember · .dsh/memory.md</text>
+    </g>
+
+    <!-- Card 5: Turn Notify -->
+    <g transform="translate(322, 154)">
+      <rect x="0" y="0" width="282" height="116" rx="13" fill="#131D31" stroke="#28354D" stroke-width="1.2"/>
+      <g transform="translate(18, 26)">
+        <rect x="0" y="0" width="48" height="48" rx="12" fill="#0B1220" stroke="#334155" stroke-width="1"/>
+        <path d="M32.5 21.5a8.5 8.5 0 1 0-17 0c0 7.2-3 9.8-4.3 11.1h25.6c-1.3-1.3-4.3-3.9-4.3-11.1Z" fill="#4D6BFE" stroke="#DBEAFE" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M20.5 35.8a3.8 3.8 0 0 0 7 0" fill="none" stroke="#E2E8F0" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M36.5 14a10.5 10.5 0 0 1 2.5 6.8" fill="none" stroke="#38BDF8" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M11.5 14A10.5 10.5 0 0 0 9 20.8" fill="none" stroke="#38BDF8" stroke-width="2.1" stroke-linecap="round"/>
+        <circle cx="31.5" cy="15.5" r="3.8" fill="#22C55E" stroke="#0B1220" stroke-width="1.6"/>
+      </g>
+      <circle cx="258" cy="24" r="4" fill="#F59E0B"/>
+      <text x="82" y="46" fill="#F8FAFC" font-family="'Segoe UI', system-ui, sans-serif" font-size="15.5" font-weight="700">Turn Notify</text>
+      <text x="82" y="68" fill="#94A3B8" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="12">后台长回合与审批即时提醒</text>
+      <text x="82" y="88" fill="#64748B" font-family="'JetBrains Mono', Consolas, monospace" font-size="11">Unfocused · Web Audio Chime</text>
     </g>
   </g>
 </svg>
