@@ -1,0 +1,75 @@
+{
+  "name": "dsh-turn-notify",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Smart background desktop notifications and synthesized gentle chimes for DeepSeek Harness long-turn completions, errors, and pending approvals.",
+  "author": "MaxFantastic",
+  "license": "MIT",
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "notifications",
+    "audio",
+    "alerts"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MaxFantastic/dsh-plugins.git",
+    "directory": "packages/dsh-turn-notify"
+  },
+  "homepage": "https://github.com/MaxFantastic/dsh-plugins/tree/main/packages/dsh-turn-notify#readme",
+  "bugs": {
+    "url": "https://github.com/MaxFantastic/dsh-plugins/issues"
+  },
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.1 <0.3.0-0",
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "^3.18.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    }
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    },
+    "compatibility": {
+      "dsh": ">=0.2.2-rc.1 <0.3.0-0",
+      "dshReleases": {
+        "0.2.2-rc.5": "compatible"
+      }
+    }
+  }
+}
