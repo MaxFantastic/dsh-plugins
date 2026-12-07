@@ -1,17 +1,17 @@
 /**
  * Minimalist Codex-style balance ring plugin for DeepSeek Harness.
- * - Circular progress ring proportional to account balance (20 CNY = full ring)
+ * - Circular progress ring proportional to account balance (default 20 CNY = full ring, user-configurable)
  * - Outer ring stays neutral gray; center DeepSeek whale turns red during Beijing peak
  *   hours (Mon-Fri 09:00-12:00 & 14:00-18:00, excluding CN public holidays) and
  *   green during off-peak hours (weekday off-peak, weekends, CN public holidays)
- * - Click opens a clean Codex-style popover showing exact remaining balance
+ * - Click opens a clean Codex-style popover showing exact remaining balance and max cap editor
  */
 window.__ModuleLoader__.load({
   id: 'dsh-codex-balance-ring',
   factory(require) {
     const React = require('react')
     const h = React.createElement
-    const { useEffect, useState } = React
+    const { useEffect, useRef, useState } = React
     const nativeSyncExternalStore = React.useSyncExternalStore
 
     function useSyncExternalStore(subscribe, getSnapshot) {
@@ -28,7 +28,10 @@ window.__ModuleLoader__.load({
     const FALLBACK_USAGE_URL = 'https://platform.deepseek.com/usage'
     const POPOVER_ID = 'cbr-popover'
     const POPOVER_TITLE_ID = 'cbr-popover-title'
-    const FULL_RING_BALANCE = 20
+    const DEFAULT_MAX_BALANCE = 20
+    const MAX_BALANCE_STORAGE_KEY = 'dsh-codex-balance-ring:max-balance'
+    const MIN_MAX_BALANCE = 0.01
+    const MAX_MAX_BALANCE = 1_000_000
     const REFRESH_OPEN_MS = 15_000
     const REFRESH_IDLE_MS = 30_000
     const TICK_MS = 5_000
@@ -50,6 +53,11 @@ window.__ModuleLoader__.load({
         pricingPeriod: '计费时段',
         peak: '峰值',
         offPeak: '谷值',
+        editMaxBalance: '修改最大额度',
+        maxBalancePlaceholder: '输入满圈金额',
+        save: '保存',
+        cancel: '取消',
+        invalidMaxBalance: '请输入大于 0 的有效金额',
         manageUsage: '管理用量',
         signedOut: '尚未登录 DeepSeek 账号',
         loading: '读取余额中…',
@@ -68,6 +76,11 @@ window.__ModuleLoader__.load({
         pricingPeriod: 'Pricing period',
         peak: 'Peak',
         offPeak: 'Off-peak',
+        editMaxBalance: 'Set max balance',
+        maxBalancePlaceholder: 'Full-ring amount',
+        save: 'Save',
+        cancel: 'Cancel',
+        invalidMaxBalance: 'Enter a valid amount > 0',
         manageUsage: 'Manage usage',
         signedOut: 'Not signed in to DeepSeek',
         loading: 'Loading balance…',
@@ -226,10 +239,44 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function computeRingRatio(totalBalance) {
+    function parseMaxBalance(raw) {
+      if (raw === null || raw === undefined) return null
+      const text = String(raw).trim()
+      if (!text) return null
+      const n = Number(text)
+      if (!Number.isFinite(n) || n < MIN_MAX_BALANCE || n > MAX_MAX_BALANCE) return null
+      return Math.round(n * 100) / 100
+    }
+
+    function loadMaxBalance() {
+      try {
+        const stored = window.localStorage.getItem(MAX_BALANCE_STORAGE_KEY)
+        return parseMaxBalance(stored) ?? DEFAULT_MAX_BALANCE
+      } catch {
+        return DEFAULT_MAX_BALANCE
+      }
+    }
+
+    function saveMaxBalance(val) {
+      try {
+        window.localStorage.setItem(MAX_BALANCE_STORAGE_KEY, String(val))
+      } catch {
+        /* ignore storage quota or privacy restrictions */
+      }
+    }
+
+    function formatCapAmount(amount, currency) {
+      const symbol = currency === 'USD' ? '$' : '¥'
+      const cap = parseMaxBalance(amount) ?? DEFAULT_MAX_BALANCE
+      const numStr = Number.isInteger(cap) ? String(cap) : String(Number(cap.toFixed(2)))
+      return `${symbol}${numStr}`
+    }
+
+    function computeRingRatio(totalBalance, maxBalance = DEFAULT_MAX_BALANCE) {
+      const cap = parseMaxBalance(maxBalance) ?? DEFAULT_MAX_BALANCE
       if (!Number.isFinite(totalBalance) || totalBalance <= 0) return 0
-      if (totalBalance >= FULL_RING_BALANCE) return 1
-      return Math.max(0.04, Math.min(1, totalBalance / FULL_RING_BALANCE))
+      if (totalBalance >= cap) return 1
+      return Math.max(0.04, Math.min(1, totalBalance / cap))
     }
 
     /* ---------------------------------------------------------------- *
@@ -308,6 +355,7 @@ window.__ModuleLoader__.load({
       account: null,
       updatedAt: 0,
       period: getBeijingPricingPeriod(),
+      maxBalance: loadMaxBalance(),
     }
 
     const listeners = new Set()
@@ -447,8 +495,21 @@ window.__ModuleLoader__.load({
 .cbr-foot{padding:6px 8px}
 .cbr-linkbtn{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;padding:7px 8px;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;font-weight:500;text-align:left;cursor:pointer;text-decoration:none;transition:background-color .12s ease}
 .cbr-linkbtn:hover{background:var(--dsw-alias-bg-skeleton)}
+.cbr-linkbtn__meta{font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-secondary)}
 .cbr-linkbtn__arrow{color:var(--dsw-alias-label-secondary);opacity:.75;transition:transform .12s ease,opacity .12s ease}
 .cbr-linkbtn:hover .cbr-linkbtn__arrow{opacity:1;transform:translate(1px,-1px)}
+.cbr-edit{padding:6px 8px 4px}
+.cbr-edit__row{display:flex;align-items:center;gap:6px;padding:0 9px;height:32px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-base);transition:border-color .12s ease}
+.cbr-edit__row:focus-within{border-color:var(--dsw-alias-brand-primary)}
+.cbr-edit__prefix{font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-secondary);flex:none}
+.cbr-edit__input{width:100%;min-width:0;border:0;outline:none;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;font-variant-numeric:tabular-nums}
+.cbr-edit__input::-webkit-outer-spin-button,.cbr-edit__input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cbr-edit__err{margin-top:5px;font-size:11.5px;color:#dc2626;line-height:1.35}
+.cbr-edit__actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:7px}
+.cbr-edit__btn{padding:4px 10px;border-radius:6px;border:1px solid var(--dsw-alias-border-l2);background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:background-color .12s ease,opacity .12s ease}
+.cbr-edit__btn:hover{background:var(--dsw-alias-bg-skeleton)}
+.cbr-edit__btn--primary{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-brand-primary);color:#fff}
+.cbr-edit__btn--primary:hover{opacity:.92;background:var(--dsw-alias-brand-primary)}
 .cbr-note{padding:6px 0;font-size:12.5px;color:var(--dsw-alias-label-secondary);line-height:1.45;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cbr-retry{flex:none;padding:2px 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:6px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:11.5px;cursor:pointer}
 .cbr-retry:hover{border-color:var(--dsw-alias-brand-primary)}
@@ -570,7 +631,7 @@ window.__ModuleLoader__.load({
       const summary = summarizeBalance(snapshot.account)
       const signedOut = snapshot.account?.signedIn === false
       const empty = !summary || summary.total <= 0
-      const ratio = summary ? computeRingRatio(summary.total) : 0.72
+      const ratio = summary ? computeRingRatio(summary.total, snapshot.maxBalance) : 0.72
       const period = snapshot.period
       const periodName = isChinese() ? period.labelZh : period.labelEn
       const periodRange = isChinese() ? period.rangeZh : period.rangeEn
@@ -632,12 +693,25 @@ window.__ModuleLoader__.load({
       const snapshot = useSnapshot()
       const t = copy()
       const [, forceViewport] = useState(0)
+      const [editingMax, setEditingMax] = useState(false)
+      const [draftMax, setDraftMax] = useState('')
+      const [draftErr, setDraftErr] = useState(null)
+      const inputRef = useRef(null)
 
       useEffect(() => {
-        if (!snapshot.open) return undefined
+        if (!snapshot.open) {
+          setEditingMax(false)
+          setDraftErr(null)
+          return undefined
+        }
         const onKey = (event) => {
           if (event.defaultPrevented || event.key !== 'Escape') return
           event.preventDefault()
+          if (editingMax) {
+            setEditingMax(false)
+            setDraftErr(null)
+            return
+          }
           setState({ open: false })
           state.entryEl?.focus?.()
         }
@@ -648,7 +722,14 @@ window.__ModuleLoader__.load({
           window.removeEventListener('keydown', onKey)
           window.removeEventListener('resize', onResize)
         }
-      }, [snapshot.open])
+      }, [snapshot.open, editingMax])
+
+      useEffect(() => {
+        if (editingMax && inputRef.current) {
+          inputRef.current.focus()
+          inputRef.current.select()
+        }
+      }, [editingMax])
 
       if (!snapshot.open) return null
 
@@ -660,7 +741,27 @@ window.__ModuleLoader__.load({
       const busy = snapshot.status === 'loading' || Boolean(inflight)
       const style = computePopoverStyle(snapshot.anchor)
       const parts = summary ? splitBalanceParts(summary.total, summary.currency) : null
-      const meterPct = summary ? Math.round(computeRingRatio(summary.total) * 100) : 0
+      const currency = summary?.currency || 'CNY'
+      const meterPct = summary ? Math.round(computeRingRatio(summary.total, snapshot.maxBalance) * 100) : 0
+
+      function startEditMax() {
+        setDraftMax(String(snapshot.maxBalance))
+        setDraftErr(null)
+        setEditingMax(true)
+      }
+
+      function submitEditMax(event) {
+        event.preventDefault()
+        const parsed = parseMaxBalance(draftMax)
+        if (parsed === null) {
+          setDraftErr(t.invalidMaxBalance)
+          return
+        }
+        saveMaxBalance(parsed)
+        setState({ maxBalance: parsed })
+        setDraftErr(null)
+        setEditingMax(false)
+      }
 
       return h(
         React.Fragment,
@@ -761,6 +862,66 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'cbr-foot' },
+            editingMax
+              ? h(
+                  'form',
+                  { className: 'cbr-edit', onSubmit: submitEditMax },
+                  h(
+                    'div',
+                    { className: 'cbr-edit__row' },
+                    h('span', { className: 'cbr-edit__prefix' }, currency === 'USD' ? '$' : '¥'),
+                    h('input', {
+                      ref: inputRef,
+                      type: 'number',
+                      step: 'any',
+                      min: MIN_MAX_BALANCE,
+                      max: MAX_MAX_BALANCE,
+                      className: 'cbr-edit__input',
+                      value: draftMax,
+                      placeholder: t.maxBalancePlaceholder,
+                      'aria-label': t.editMaxBalance,
+                      onChange: (e) => {
+                        setDraftMax(e.target.value)
+                        if (draftErr) setDraftErr(null)
+                      },
+                    }),
+                  ),
+                  draftErr ? h('div', { className: 'cbr-edit__err' }, draftErr) : null,
+                  h(
+                    'div',
+                    { className: 'cbr-edit__actions' },
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'cbr-edit__btn',
+                        onClick: () => {
+                          setEditingMax(false)
+                          setDraftErr(null)
+                        },
+                      },
+                      t.cancel,
+                    ),
+                    h(
+                      'button',
+                      {
+                        type: 'submit',
+                        className: 'cbr-edit__btn cbr-edit__btn--primary',
+                      },
+                      t.save,
+                    ),
+                  ),
+                )
+              : h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'cbr-linkbtn',
+                    onClick: startEditMax,
+                  },
+                  h('span', null, t.editMaxBalance),
+                  h('span', { className: 'cbr-linkbtn__meta' }, formatCapAmount(snapshot.maxBalance, currency)),
+                ),
             h(
               'button',
               {
