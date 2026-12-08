@@ -38,6 +38,7 @@
 | <img src="./packages/dsh-command-guard/assets/icon.png" width="22" height="22" align="absmiddle" /> [`dsh-command-guard`](./packages/dsh-command-guard/README.md) | `security` | `v0.1.0` | 只读白名单自动放行、高危指令与敏感凭据路径硬拦截、改后自动语法校验钩子与实时规则演练 | [`.tgz`](https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-command-guard-v0.1.0/dsh-command-guard-0.1.0.tgz) · [`.sha256`](https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-command-guard-v0.1.0/dsh-command-guard-0.1.0.tgz.sha256) |
 | <img src="./packages/dsh-project-memory/assets/icon.png" width="22" height="22" align="absmiddle" /> [`dsh-project-memory`](./packages/dsh-project-memory/README.md) | `memory` | `v0.1.0` | 跨会话工作区与全局记忆、`.dsh/memory.md` 双向镜像、`/remember` 指令、`project_memory` 工具与可视化管理 | [`.tgz`](https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-project-memory-v0.1.0/dsh-project-memory-0.1.0.tgz) · [`.sha256`](https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-project-memory-v0.1.0/dsh-project-memory-0.1.0.tgz.sha256) |
 | <img src="./packages/dsh-turn-notify/assets/icon.png" width="22" height="22" align="absmiddle" /> [`dsh-turn-notify`](./packages/dsh-turn-notify/README.md) | `notify` | `v0.1.0` | 后台长回合完成、会话报错与等待审批/提问时发送桌面通知，默认仅失焦打扰并内置 Web Audio 提示音 | [`.tgz`](https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-turn-notify-v0.1.0/dsh-turn-notify-0.1.0.tgz) · [`.sha256`](https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-turn-notify-v0.1.0/dsh-turn-notify-0.1.0.tgz.sha256) |
+| <img src="./packages/dsh-eye-care/assets/icon.png" width="22" height="22" align="absmiddle" /> [`dsh-eye-care`](./packages/dsh-eye-care/README.md) | `theme` | `v0.1.0` | 独立柔和暖色护眼模式开关，不改动原有默认外观且关闭即刻完整恢复，自动记住个人选择 | [`.tgz`](https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-eye-care-v0.1.0/dsh-eye-care-0.1.0.tgz) · [`.sha256`](https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-eye-care-v0.1.0/dsh-eye-care-0.1.0.tgz.sha256) |
 
 ---
 
@@ -93,6 +94,16 @@
 <img src="./packages/dsh-turn-notify/assets/screenshot-1.png" alt="dsh-turn-notify preview" width="88%" />
 </details>
 
+### 6. `dsh-eye-care` — 独立柔和暖色护眼开关
+- **独立无侵入开关**：不新增日/夜间模式，关闭时完全保留原有默认外观；开启即通过原生 `ctx.theme.overrideTokens` 叠加柔和暖色护眼面板（浅色暖米纸 `#F5EFE4` / 深色暖炭褐 `#1F1C17`），保持文字与按钮清晰可读。
+- **即关即恢复 & 偏好记忆**：关闭立即撤回全部覆盖变量；支持 **设置 → 通用设置**、**设置 → 护眼模式** 与 `/eyecare` 指令三处同步开关并记住选择。
+
+<details>
+<summary>查看界面预览（Eye-Care 护眼暖色与通用设置快捷入口）</summary>
+<br/>
+<img src="./packages/dsh-eye-care/assets/screenshot-1.png" alt="dsh-eye-care preview" width="88%" />
+</details>
+
 ---
 
 ## 🚀 快速安装
@@ -107,6 +118,7 @@ https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-dual-mode-v0.2
 https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-command-guard-v0.1.0/dsh-command-guard-0.1.0.tgz
 https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-project-memory-v0.1.0/dsh-project-memory-0.1.0.tgz
 https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-turn-notify-v0.1.0/dsh-turn-notify-0.1.0.tgz
+https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-eye-care-v0.1.0/dsh-eye-care-0.1.0.tgz
 ```
 
 ### 方式二：命令行安装（指定 Profile）
