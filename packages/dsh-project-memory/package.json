@@ -1,6 +1,6 @@
 {
   "name": "dsh-project-memory",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Transparent, Markdown-backed cross-session project and global memory for DeepSeek Harness with /remember command, agent tool, and Settings UI.",
   "author": "MaxFantastic",
@@ -39,12 +39,12 @@
     "LICENSE"
   ],
   "engines": {
-    "dsh": ">=0.2.2-rc.1 <0.3.0-0",
+    "dsh": ">=0.2.2-rc.1 <0.4.0-0",
     "node": ">=22"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-system-prompt": ">=0.2.2-rc.1 <0.3.0-0",
-    "@deepseek-ai/dsh-tools": ">=0.2.2-rc.1 <0.3.0-0",
+    "@deepseek-ai/dsh-system-prompt": ">=0.2.2-rc.1 <0.4.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.2-rc.1 <0.4.0-0",
     "@deepseek-ai/schemastery": "^3.18.0"
   },
   "peerDependenciesMeta": {
@@ -72,9 +72,10 @@
       ]
     },
     "compatibility": {
-      "dsh": ">=0.2.2-rc.1 <0.3.0-0",
+      "dsh": ">=0.2.2-rc.1 <0.4.0-0",
       "dshReleases": {
-        "0.2.2-rc.5": "compatible"
+        "0.2.2-rc.5": "compatible",
+        "0.3.0-rc.2": "compatible"
       }
     }
   }

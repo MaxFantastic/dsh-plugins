@@ -1,6 +1,6 @@
 {
   "name": "dsh-eye-care",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Independent warm eye-care mode toggle for DeepSeek Harness via non-invasive theme token overrides with persistent settings and instant restore.",
   "author": "MaxFantastic",
@@ -39,7 +39,7 @@
     "LICENSE"
   ],
   "engines": {
-    "dsh": ">=0.2.2-rc.1 <0.3.0-0",
+    "dsh": ">=0.2.2-rc.1 <0.4.0-0",
     "node": ">=22"
   },
   "peerDependencies": {
@@ -65,9 +65,10 @@
       ]
     },
     "compatibility": {
-      "dsh": ">=0.2.2-rc.1 <0.3.0-0",
+      "dsh": ">=0.2.2-rc.1 <0.4.0-0",
       "dshReleases": {
-        "0.2.2-rc.5": "compatible"
+        "0.2.2-rc.5": "compatible",
+        "0.3.0-rc.2": "compatible"
       }
     }
   }

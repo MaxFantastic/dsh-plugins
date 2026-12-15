@@ -156,3 +156,29 @@ export function createTurnTracker() {
     onError,
   }
 }
+
+/**
+ * Combine DSH 0.3.x running map (`api-session/status`) and pending interaction map
+ * (`uiSession.pendingInteractions`) into the unified status map consumed by `onStatusMap`.
+ */
+export function synthesizeStatusMap(runningMap, pendingMap) {
+  const combined = new Map()
+  if (runningMap) {
+    for (const [id, running] of runningMap) {
+      if (!id) continue
+      combined.set(id, { running: Boolean(running), pendingInteraction: undefined })
+    }
+  }
+  if (pendingMap) {
+    for (const [id, pending] of pendingMap) {
+      if (!id) continue
+      const cur = combined.get(id)
+      combined.set(id, {
+        running: cur ? cur.running : false,
+        pendingInteraction: pending,
+      })
+    }
+  }
+  return combined
+}
+

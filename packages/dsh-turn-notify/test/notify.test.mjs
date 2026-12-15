@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { DEFAULT_CONFIG, createTurnTracker, formatDuration, normalizeConfig } from '../lib/notify-logic.js'
+import { DEFAULT_CONFIG, createTurnTracker, formatDuration, normalizeConfig, synthesizeStatusMap } from '../lib/notify-logic.js'
 
 describe('dsh-turn-notify tracker & formatting', () => {
   it('stays silent on initial baseline snapshot', () => {
@@ -97,5 +97,28 @@ describe('dsh-turn-notify tracker & formatting', () => {
     assert.equal(norm.minDurationSec, 0)
     assert.equal(norm.soundVolume, 100)
     assert.equal(norm.soundStyle, 'chime')
+  })
+
+  it('synthesizes 0.3.x running + pendingInteractions streams accurately without baseline noise', () => {
+    const tracker = createTurnTracker()
+    const running = new Map([['s1', false]])
+    const pending = new Map([['s2', { key: 'old', kind: 'approval' }]])
+
+    assert.deepEqual(tracker.onStatusMap(synthesizeStatusMap(running, pending), 1000, false, DEFAULT_CONFIG), [])
+
+    running.set('s1', true)
+    assert.deepEqual(tracker.onStatusMap(synthesizeStatusMap(running, pending), 2000, false, DEFAULT_CONFIG), [])
+
+    pending.set('s1', { key: 'ask-99', kind: 'user-question' })
+    const askAlerts = tracker.onStatusMap(synthesizeStatusMap(running, pending), 4000, false, DEFAULT_CONFIG)
+    assert.equal(askAlerts.length, 1)
+    assert.equal(askAlerts[0].kind, 'question')
+
+    pending.delete('s1')
+    running.set('s1', false)
+    const doneAlerts = tracker.onStatusMap(synthesizeStatusMap(running, pending), 22000, false, DEFAULT_CONFIG)
+    assert.equal(doneAlerts.length, 1)
+    assert.equal(doneAlerts[0].kind, 'complete')
+    assert.equal(doneAlerts[0].durationMs, 20000)
   })
 })

@@ -16,7 +16,7 @@ Minimalist Codex-style DeepSeek balance ring with Beijing peak/off-peak pricing 
 
 ## 兼容性
 
-- **DeepSeek Harness**：`>=0.2.2-rc.1 <0.3.0-0`（已实测 `0.2.2-rc.5`）
+- **DeepSeek Harness**：`>=0.2.2-rc.1 <0.4.0-0`（已兼容 `0.2.2-rc.5` 与 `0.3.0-rc.2`）
 - **Node.js**：`>=22`
 
 ## 安装
@@ -25,12 +25,12 @@ Minimalist Codex-style DeepSeek balance ring with Beijing peak/off-peak pricing 
 在 DeepSeek Harness 中打开 **插件（Plugins） → 添加插件（Add Plugin）**，粘贴以下 Release 预打包链接并安装启用：
 
 ```text
-https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-codex-balance-ring-v0.1.3/dsh-codex-balance-ring-0.1.3.tgz
+https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-codex-balance-ring-v0.1.4/dsh-codex-balance-ring-0.1.4.tgz
 ```
 
 ### 2. 通过 `dsh` CLI 安装
 ```sh
-dsh plugin --profile <profile> add https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-codex-balance-ring-v0.1.3/dsh-codex-balance-ring-0.1.3.tgz
+dsh plugin --profile <profile> add https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-codex-balance-ring-v0.1.4/dsh-codex-balance-ring-0.1.4.tgz
 ```
 
 ## License

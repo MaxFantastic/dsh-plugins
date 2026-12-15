@@ -916,6 +916,70 @@ window.__ModuleLoader__.load({
                 for (const alert of alerts) fireAlert(alert)
               }),
             )
+          } else {
+            // DSH 0.3.x: synthesize status map from sessions.list + api-session/status + uiSession.pendingInteractions
+            const runningBySession = new Map()
+            let pendingBySession = new Map()
+
+            try {
+              const items = ctx.sessions?.list?.getSnapshot?.()?.items || []
+              for (const row of items) {
+                if (row?.sessionId) runningBySession.set(row.sessionId, Boolean(row.running))
+              }
+            } catch {
+              /* ignore */
+            }
+            try {
+              const pSnap = ctx.uiSession?.pendingInteractions?.getSnapshot?.()
+              if (pSnap && typeof pSnap[Symbol.iterator] === 'function') {
+                pendingBySession = new Map(pSnap)
+              }
+            } catch {
+              /* ignore */
+            }
+
+            const buildMergedMap = () => {
+              const merged = new Map()
+              for (const [id, running] of runningBySession) {
+                merged.set(id, { running: Boolean(running), pendingInteraction: pendingBySession.get(id) })
+              }
+              for (const [id, pending] of pendingBySession) {
+                if (!merged.has(id)) {
+                  merged.set(id, { running: false, pendingInteraction: pending })
+                }
+              }
+              return merged
+            }
+
+            tracker.onStatusMap(buildMergedMap(), Date.now(), isWindowFocused(), storeState.config)
+
+            if (typeof ctx.uiSession?.pendingInteractions?.subscribe === 'function') {
+              disposers.push(
+                ctx.uiSession.pendingInteractions.subscribe(() => {
+                  const nextPending = ctx.uiSession.pendingInteractions.getSnapshot?.()
+                  pendingBySession = nextPending && typeof nextPending[Symbol.iterator] === 'function'
+                    ? new Map(nextPending)
+                    : new Map()
+                  const alerts = tracker.onStatusMap(buildMergedMap(), Date.now(), isWindowFocused(), storeState.config)
+                  for (const alert of alerts) fireAlert(alert)
+                }),
+              )
+            }
+
+            if (typeof ctx.remote?.$on === 'function') {
+              try {
+                disposers.push(
+                  ctx.remote.$on('api-session/status', (sessionId, running) => {
+                    if (!sessionId) return
+                    runningBySession.set(sessionId, Boolean(running))
+                    const alerts = tracker.onStatusMap(buildMergedMap(), Date.now(), isWindowFocused(), storeState.config)
+                    for (const alert of alerts) fireAlert(alert)
+                  }),
+                )
+              } catch {
+                /* optional remote status */
+              }
+            }
           }
 
           if (typeof ctx.remote?.$on === 'function') {

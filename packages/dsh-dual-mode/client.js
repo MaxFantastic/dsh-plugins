@@ -213,12 +213,24 @@ window.__ModuleLoader__.load({
       return storeState
     }
 
+    let catalogFetcher = null
+
     function loadShared(ctx) {
-      if (!ctx?.remote?.session || !ctx?.remote?.settings) return Promise.resolve()
+      if (!ctx?.remote?.settings) return Promise.resolve()
+      if (!catalogFetcher) {
+        if (typeof ctx.remote?.models?.catalog === 'function') {
+          catalogFetcher = () => ctx.remote.models.catalog()
+        } else if (typeof ctx.remote?.session?.modelCatalog === 'function') {
+          catalogFetcher = () => ctx.remote.session.modelCatalog()
+        }
+      }
       if (inflightLoad) return inflightLoad
       setStore({ loading: true, error: null })
+      const catalogPromise = catalogFetcher
+        ? catalogFetcher().then(unwrap).catch(() => ({ groups: storeState.groups }))
+        : Promise.resolve({ groups: storeState.groups })
       inflightLoad = Promise.all([
-        ctx.remote.session.modelCatalog().then(unwrap),
+        catalogPromise,
         ctx.remote.settings.describe().then(unwrap),
       ])
         .then(([catalogRes, settingsRes]) => {
@@ -883,11 +895,26 @@ window.__ModuleLoader__.load({
 
     return {
       name: 'dsh-dual-mode',
-      inject: ['slots', 'locale', 'remote', 'remote.session', 'remote.settings'],
+      inject: ['slots', 'locale', 'remote', 'remote.settings'],
 
       apply(ctx) {
         ctx.effect(installStyles)
         loadShared(ctx)
+
+        if (typeof ctx.inject === 'function') {
+          ctx.inject(['remote.models'], (child) => {
+            if (typeof child.remote?.models?.catalog === 'function') {
+              catalogFetcher = () => child.remote.models.catalog()
+              loadShared(ctx)
+            }
+          })
+          ctx.inject(['remote.session'], (child) => {
+            if (!catalogFetcher && typeof child.remote?.session?.modelCatalog === 'function') {
+              catalogFetcher = () => child.remote.session.modelCatalog()
+              loadShared(ctx)
+            }
+          })
+        }
 
         ctx.effect(() => {
           const disposers = []
@@ -895,6 +922,7 @@ window.__ModuleLoader__.load({
             try {
               disposers.push(ctx.remote.$on('settings/document-updated', () => loadShared(ctx)))
               disposers.push(ctx.remote.$on('llm/adapters-updated', () => loadShared(ctx)))
+              disposers.push(ctx.remote.$on('llm/models-updated', () => loadShared(ctx)))
             } catch {
               /* pushed invalidations optional */
             }

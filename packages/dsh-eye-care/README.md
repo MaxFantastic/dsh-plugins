@@ -1,6 +1,6 @@
 # dsh-eye-care
 
-Independent warm **Eye-Care Mode** plugin for DeepSeek Harness (`0.2.2-rc.5`).
+Independent warm **Eye-Care Mode** plugin for DeepSeek Harness (`>=0.2.2-rc.1 <0.4.0-0`).
 
 ## Features
 
@@ -14,5 +14,5 @@ Independent warm **Eye-Care Mode** plugin for DeepSeek Harness (`0.2.2-rc.5`).
 Install in DeepSeek Harness Desktop / Web via **Plugins -> Add Plugin** using the GitHub Release `.tgz` URL:
 
 ```text
-https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-eye-care-v0.1.0/dsh-eye-care-0.1.0.tgz
+https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-eye-care-v0.1.1/dsh-eye-care-0.1.1.tgz
 ```

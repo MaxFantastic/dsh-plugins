@@ -1,6 +1,6 @@
 # dsh-command-guard
 
-Fine-grained command security guard and post-edit automatic verification hook for DeepSeek Harness (`0.2.2-rc.5`).
+Fine-grained command security guard and post-edit automatic verification hook for DeepSeek Harness (`>=0.2.2-rc.1 <0.4.0-0`).
 
 ## Features
 
@@ -14,5 +14,5 @@ Fine-grained command security guard and post-edit automatic verification hook fo
 Install in DeepSeek Harness Desktop / Web via **Plugins -> Add Plugin** using the GitHub Release `.tgz` URL:
 
 ```text
-https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-command-guard-v0.1.0/dsh-command-guard-0.1.0.tgz
+https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-command-guard-v0.1.1/dsh-command-guard-0.1.1.tgz
 ```

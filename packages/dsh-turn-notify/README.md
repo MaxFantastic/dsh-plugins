@@ -1,6 +1,6 @@
 # dsh-turn-notify
 
-Smart background desktop notifications and synthesized gentle Web Audio chimes for DeepSeek Harness (`0.2.2-rc.5`).
+Smart background desktop notifications and synthesized gentle Web Audio chimes for DeepSeek Harness (`>=0.2.2-rc.1 <0.4.0-0`).
 
 ## Features
 
@@ -15,5 +15,5 @@ Smart background desktop notifications and synthesized gentle Web Audio chimes f
 Install in DeepSeek Harness Desktop / Web via **Plugins -> Add Plugin** using the GitHub Release `.tgz` URL:
 
 ```text
-https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-turn-notify-v0.1.0/dsh-turn-notify-0.1.0.tgz
+https://github.com/MaxFantastic/dsh-plugins/releases/download/dsh-turn-notify-v0.1.1/dsh-turn-notify-0.1.1.tgz
 ```
