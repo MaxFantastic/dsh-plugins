@@ -215,19 +215,36 @@ window.__ModuleLoader__.load({
 
     let catalogFetcher = null
 
+    function safeGet(ctx, name) {
+      try {
+        return typeof ctx?.get === 'function' ? ctx.get(name) : undefined
+      } catch {
+        return undefined
+      }
+    }
+
+    function resolveCatalogFetcher(ctx) {
+      if (catalogFetcher) return catalogFetcher
+      const remoteModels = safeGet(ctx, 'remote.models')
+      if (typeof remoteModels?.catalog === 'function') {
+        catalogFetcher = () => remoteModels.catalog()
+        return catalogFetcher
+      }
+      const remoteSession = safeGet(ctx, 'remote.session')
+      if (typeof remoteSession?.modelCatalog === 'function') {
+        catalogFetcher = () => remoteSession.modelCatalog()
+        return catalogFetcher
+      }
+      return null
+    }
+
     function loadShared(ctx) {
       if (!ctx?.remote?.settings) return Promise.resolve()
-      if (!catalogFetcher) {
-        if (typeof ctx.remote?.models?.catalog === 'function') {
-          catalogFetcher = () => ctx.remote.models.catalog()
-        } else if (typeof ctx.remote?.session?.modelCatalog === 'function') {
-          catalogFetcher = () => ctx.remote.session.modelCatalog()
-        }
-      }
+      const fetchCatalog = resolveCatalogFetcher(ctx)
       if (inflightLoad) return inflightLoad
       setStore({ loading: true, error: null })
-      const catalogPromise = catalogFetcher
-        ? catalogFetcher().then(unwrap).catch(() => ({ groups: storeState.groups }))
+      const catalogPromise = fetchCatalog
+        ? fetchCatalog().then(unwrap).catch(() => ({ groups: storeState.groups }))
         : Promise.resolve({ groups: storeState.groups })
       inflightLoad = Promise.all([
         catalogPromise,
@@ -899,38 +916,6 @@ window.__ModuleLoader__.load({
 
       apply(ctx) {
         ctx.effect(installStyles)
-        loadShared(ctx)
-
-        if (typeof ctx.inject === 'function') {
-          ctx.inject(['remote.models'], (child) => {
-            if (typeof child.remote?.models?.catalog === 'function') {
-              catalogFetcher = () => child.remote.models.catalog()
-              loadShared(ctx)
-            }
-          })
-          ctx.inject(['remote.session'], (child) => {
-            if (!catalogFetcher && typeof child.remote?.session?.modelCatalog === 'function') {
-              catalogFetcher = () => child.remote.session.modelCatalog()
-              loadShared(ctx)
-            }
-          })
-        }
-
-        ctx.effect(() => {
-          const disposers = []
-          if (typeof ctx.remote?.$on === 'function') {
-            try {
-              disposers.push(ctx.remote.$on('settings/document-updated', () => loadShared(ctx)))
-              disposers.push(ctx.remote.$on('llm/adapters-updated', () => loadShared(ctx)))
-              disposers.push(ctx.remote.$on('llm/models-updated', () => loadShared(ctx)))
-            } catch {
-              /* pushed invalidations optional */
-            }
-          }
-          return () => {
-            for (const d of disposers) d?.()
-          }
-        })
 
         const DualModeSettingsTab = makeSettingsTab(ctx)
         const DualModeModelLabel = makeModelLabel(ctx)
@@ -965,6 +950,41 @@ window.__ModuleLoader__.load({
             DualModeModelLabel,
           ),
         )
+
+        if (typeof ctx.inject === 'function') {
+          ctx.inject(['remote.models'], (child) => {
+            const remoteModels = safeGet(child, 'remote.models')
+            if (typeof remoteModels?.catalog === 'function') {
+              catalogFetcher = () => remoteModels.catalog()
+              loadShared(ctx)
+            }
+          })
+          ctx.inject(['remote.session'], (child) => {
+            const remoteSession = safeGet(child, 'remote.session')
+            if (!catalogFetcher && typeof remoteSession?.modelCatalog === 'function') {
+              catalogFetcher = () => remoteSession.modelCatalog()
+              loadShared(ctx)
+            }
+          })
+        }
+
+        ctx.effect(() => {
+          const disposers = []
+          if (typeof ctx.remote?.$on === 'function') {
+            try {
+              disposers.push(ctx.remote.$on('settings/document-updated', () => loadShared(ctx)))
+              disposers.push(ctx.remote.$on('llm/adapters-updated', () => loadShared(ctx)))
+              disposers.push(ctx.remote.$on('llm/models-updated', () => loadShared(ctx)))
+            } catch {
+              /* pushed invalidations optional */
+            }
+          }
+          return () => {
+            for (const d of disposers) d?.()
+          }
+        })
+
+        loadShared(ctx)
       },
     }
   },
